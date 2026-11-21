@@ -29,7 +29,7 @@ export function castSpell(state: GameState, spell: SpellKind, point: Point | und
   const events: GameEvent[] = [{ type: 'save' }];
   if (spell === 'ice') {
     for (const e of state.enemies)
-      if (!enemyTraits(e.kind).spellImmune)
+      if (!enemyTraits(e.kind).spellImmune || (e.abilityDisabled ?? 0) > 0)
         e.frozen = Math.max(
           e.frozen ?? 0,
           defenseRules.iceFreezeBaseMs + defenseRules.iceFreezePerRankMs * rankOf(state, 'poison', 'iceDuration'),
@@ -53,7 +53,7 @@ export function castSpell(state: GameState, spell: SpellKind, point: Point | und
     else
       for (const e of state.enemies) {
         const [x, y] = entityPosition(state, e);
-        if (enemyTraits(e.kind).spellImmune || Math.hypot(x - point.x, y - point.y) > defenseRules.poisonCloudRadius)
+        if ((enemyTraits(e.kind).spellImmune && (e.abilityDisabled ?? 0) <= 0) || Math.hypot(x - point.x, y - point.y) > defenseRules.poisonCloudRadius)
           continue;
         e.slow = Math.max(e.slow, defenseRules.poisonSlowMs);
         e.poison = defenseRules.poisonCloudDurationMs;

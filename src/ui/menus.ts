@@ -77,7 +77,7 @@ export function renderJourney(_slot: number, state: GameState, journey: JourneyP
     button.classList.toggle('level-cleared', cleared);
     button.querySelector('.level-number')!.textContent = cleared
       ? '✓'
-      : button.dataset.level === 'volcanic'
+      : battlefields[button.dataset.level as keyof typeof battlefields].forks.length > 0
         ? '⑂'
         : '✦';
     button.setAttribute(

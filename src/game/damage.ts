@@ -25,9 +25,10 @@ export function applyDamage(
   if (subject.hp <= 0 || subject.escaped || subject.rewarded || subject.invulnerable > 0 || subject.deathDelay > 0)
     return;
   const traits = enemyTraits(subject.kind);
-  if (source === 'spell' && traits.spellImmune) return;
+  const abilitiesDisabled = (subject.abilityDisabled ?? 0) > 0;
+  if (source === 'spell' && traits.spellImmune && !abilitiesDisabled) return;
   let resistance = 1;
-  if (source !== 'spell' && (subject.nullified ?? 0) <= 0 && traits.resist)
+  if (source !== 'spell' && !abilitiesDisabled && (subject.nullified ?? 0) <= 0 && traits.resist)
     resistance = traits.resist[source] ?? traits.resist.all ?? 1;
   const damage =
     amount *
@@ -35,14 +36,14 @@ export function applyDamage(
     (subject.carryingEgg !== null ? 1 + rankOf(state, 'ice', 'carrierDamage') * defenseRules.carrierDamagePerRank : 1);
   if (damage <= 0) return;
   subject.lastHitAgo = 0;
-  if (traits.lethalDelay && subject.hp <= damage) {
+  if (!abilitiesDisabled && traits.lethalDelay && subject.hp <= damage) {
     subject.hp = traits.lethalDelay.residualHp;
     subject.deathDelay = traits.lethalDelay.delayMs;
     return;
   }
   subject.hp = Math.max(0, subject.hp - damage);
   if (subject.hp === 0) defeatEnemy(state, subject, events);
-  else if (traits.untargetableAfterHitMs && source !== 'spell' && !subject.ghostTriggered) {
+  else if (!abilitiesDisabled && traits.untargetableAfterHitMs && source !== 'spell' && !subject.ghostTriggered) {
     subject.ghostTriggered = true;
     subject.untargetable = traits.untargetableAfterHitMs;
   }

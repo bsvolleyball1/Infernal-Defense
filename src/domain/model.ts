@@ -56,7 +56,16 @@ export type Level =
   | 'poisonTrial'
   | 'noPoisonTrial'
   | 'noIceTrial'
-  | 'noFireTrial';
+  | 'noFireTrial'
+  | 'twinCinder'
+  | 'spiralVault'
+  | 'threeGates'
+  | 'ashSwitchbacks'
+  | 'shatteredCauseway'
+  | 'calderaOrbit'
+  | 'glassLabyrinth'
+  | 'forkedCrown'
+  | 'emberGauntlet';
 
 export type DefenseProfile = 'defense-1' | 'defense-2';
 

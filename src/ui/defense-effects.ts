@@ -61,6 +61,22 @@ export class DefenseEffects {
         }
       });
       for (const effect of state.defense.visuals) {
+        if (effect.shape === 'chain') {
+          const line = use(`lightning-${effect.id}`, 'polyline');
+          for (const [key, value] of Object.entries({
+            points: (effect.points ?? []).map((p) => `${p.x},${p.y}`).join(' '),
+            fill: 'none',
+            stroke: '#9afff5',
+            'stroke-width': 5,
+            'stroke-linecap': 'round',
+            'stroke-linejoin': 'round',
+            'stroke-dasharray': '10 2 3 2',
+            filter: 'drop-shadow(0 0 6px #37c8c1)',
+            opacity: 1,
+          }))
+            line.setAttribute(key, String(value));
+          continue;
+        }
         if (effect.shape === 'cone') {
           const ux = effect.directionX ?? 1;
           const uy = effect.directionY ?? 0;

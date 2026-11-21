@@ -14,6 +14,7 @@ export function evolutionOptions(state: GameState, tower: Tower, color: DragonCo
   )
     return [];
   if (!challengeAllowsDragon(getMap(state.activeLevel), dragonTypeForColor[color])) return [];
+  if (tower.evolution.colors.length !== tower.level) return [];
   return formsForColors([...tower.evolution.colors, color]);
 }
 

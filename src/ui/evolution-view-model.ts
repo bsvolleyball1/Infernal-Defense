@@ -16,7 +16,7 @@ export function evolutionOwner(state: GameState): string {
     (state.defense?.mode !== 'sandbox' && state.gold < towerUpgradeCost(state, tower))
   )
     return '';
-  return `${state.defense?.ruleset}:${state.activeLevel}:${state.selected}:${tower.evolution.form}`;
+  return `${state.defense?.ruleset}:${state.activeLevel}:${state.selected}:${tower.level}:${tower.evolution.form}`;
 }
 
 export function presentEvolutionChoices(state: GameState) {

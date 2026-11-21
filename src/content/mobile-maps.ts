@@ -16,7 +16,22 @@ export function mobileBattlefield(base: Battlefield, layout: MobileMapLayout): B
   const route = (points: Point[]): Point[] => points.map(([a, b]) => [x(a), y(b)]);
   let path: Point[];
   let forks: Point[][] = [];
-  if (base.theme === 'gorge') {
+  let nest: { x: number; y: number } = { ...base.nest };
+  if (base.mobileRouteScale) {
+    const authoredX = (value: number) => bounds.left + (value / base.width) * (bounds.right - bounds.left);
+    const authoredY = (value: number) => bounds.top + 25 + (value / base.height) * (bounds.bottom - bounds.top - 50);
+    const scaleRoute = (points: Point[]): Point[] =>
+      points.map(([px, py], index) => {
+        if (index === 0 && px < 0) return [-30, authoredY(py)];
+        if (index === 0 && px > base.width) return [width + 30, authoredY(py)];
+        if (index === 0 && py < 0) return [authoredX(px), -30];
+        if (index === 0 && py > base.height) return [authoredX(px), height + 30];
+        return [authoredX(px), authoredY(py)];
+      });
+    path = scaleRoute(base.path);
+    forks = base.forks.map(scaleRoute);
+    nest = { x: authoredX(base.nest.x), y: authoredY(base.nest.y) };
+  } else if (base.theme === 'gorge') {
     path = route([
       [0, 0.75],
       [0.06, 0.75],
@@ -80,10 +95,15 @@ export function mobileBattlefield(base: Battlefield, layout: MobileMapLayout): B
     path = fork(false);
     forks = [fork(true)];
   }
-  // Entries continue beyond the display, while the summon control stays inside the clear map margin.
-  path[0] = [-30, path[0][1]];
-  for (const fork of forks) fork[0] = [-30, fork[0][1]];
-  const end = path[path.length - 1];
+  if (!base.mobileRouteScale) {
+    const end = path[path.length - 1];
+    nest = { x: end[0], y: end[1] - 21 };
+  }
+  // Standard mobile templates enter from the west. Authored experimental maps keep their own entry sides.
+  if (!base.mobileRouteScale) {
+    path[0] = [-30, path[0][1]];
+    for (const fork of forks) fork[0] = [-30, fork[0][1]];
+  }
   const map: Battlefield = {
     ...base,
     mobile: true,
@@ -92,7 +112,7 @@ export function mobileBattlefield(base: Battlefield, layout: MobileMapLayout): B
     path,
     forks,
     placementBounds: bounds,
-    nest: { x: end[0], y: end[1] - 21 },
+    nest,
     perches: [],
     bonusAreas: [],
   };

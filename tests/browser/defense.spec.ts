@@ -128,8 +128,7 @@ for (const viewport of [
         if (level === 1) {
           await page.locator('#mixBlue').tap();
         } else {
-          await page.locator('#upgrade').tap();
-          await page.locator('[data-upgrade-form="blue3"]').tap();
+          await page.locator('#directUpgradeChoices [data-upgrade-form="blue3"]').tap();
         }
       }
       await expect(page.getByRole('button', { name: /Blue 3, tier 3, dragon 1/ })).toBeVisible();

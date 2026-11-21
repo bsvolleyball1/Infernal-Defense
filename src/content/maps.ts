@@ -11,6 +11,8 @@ export interface BonusArea {
 }
 export interface Battlefield {
   mobile?: boolean;
+  /** Scale authored routes into a device frame instead of using the standard theme template. */
+  mobileRouteScale?: boolean;
   placementBounds?: { left: number; right: number; top: number; bottom: number };
   width: number;
   height: number;
@@ -19,7 +21,7 @@ export interface Battlefield {
   theme: 'gorge' | 'meadow' | 'volcanic';
   background: string;
   path: Point[];
-  /** Additional complete routes share a prefix and suffix with the main route. */
+  /** Additional complete routes; routes may split, meet, or have separate entrances. */
   forks: Point[][];
   perches: { x: number; y: number }[];
   bonusAreas: BonusArea[];
@@ -187,6 +189,175 @@ const volcanic: Battlefield = {
   nest: { x: 660, y: 194 },
 };
 
+const experimentalVolcanic = (
+  name: string,
+  description: string,
+  background: string,
+  path: Point[],
+  forks: Point[][],
+  nest: { x: number; y: number },
+  perches: { x: number; y: number }[],
+): Battlefield => ({
+  width: 700,
+  height: 430,
+  name,
+  description,
+  theme: 'volcanic',
+  background,
+  mobileRouteScale: true,
+  path,
+  forks,
+  perches,
+  bonusAreas: [
+    { kind: 'damage', x: 25, y: 25, radius: 24 },
+    { kind: 'range', x: 75, y: 25, radius: 24 },
+    { kind: 'mana', x: 125, y: 25, radius: 24 },
+    { kind: 'food', x: 675, y: 25, radius: 24 },
+    { kind: 'gold', x: 675, y: 325, radius: 24 },
+  ],
+  nest,
+});
+
+const twinCinder = experimentalVolcanic(
+  'Twin Cinder',
+  'Two entrances face each other. The egg rests where their trails meet.',
+  '#45343a',
+  [[-30, 215], [70, 215], [150, 215], [210, 150], [270, 150], [315, 215], [350, 215]],
+  [[[730, 215], [630, 215], [550, 215], [490, 280], [430, 280], [385, 215], [350, 215]]],
+  { x: 350, y: 194 },
+  [
+    { x: 80, y: 65 }, { x: 210, y: 65 }, { x: 350, y: 65 }, { x: 490, y: 65 }, { x: 620, y: 65 },
+    { x: 80, y: 365 }, { x: 210, y: 365 }, { x: 350, y: 365 }, { x: 490, y: 365 }, { x: 620, y: 365 },
+  ],
+);
+
+const spiralVault = experimentalVolcanic(
+  'Spiral Vault',
+  'A long spiral winds around the fortress before reaching the egg at its core.',
+  '#392f45',
+  [
+    [-30, 215], [90, 215], [90, 75], [610, 75], [610, 355], [170, 355], [170, 135],
+    [530, 135], [530, 295], [250, 295], [250, 185], [450, 185], [450, 245], [350, 245], [350, 215],
+  ],
+  [],
+  { x: 350, y: 194 },
+  [
+    { x: 35, y: 35 }, { x: 350, y: 35 }, { x: 665, y: 35 },
+    { x: 35, y: 395 }, { x: 350, y: 395 }, { x: 665, y: 395 },
+  ],
+);
+
+const threeGates = experimentalVolcanic(
+  'Three Gates',
+  'Monsters pour in from the west, north, and south, converging on a central nest.',
+  '#423746',
+  [
+    [-30, 215], [10, 215], [50, 215], [85, 205], [120, 190], [155, 185], [190, 190], [225, 205],
+    [260, 220], [290, 225], [315, 220], [335, 215], [350, 215],
+  ],
+  [
+    [
+      [350, -30], [350, 0], [350, 30], [350, 60], [345, 85], [340, 110], [335, 135], [330, 160],
+      [330, 180], [335, 195], [340, 205], [345, 212], [350, 215],
+    ],
+    [
+      [350, 460], [350, 430], [350, 400], [350, 370], [355, 345], [360, 320], [365, 295], [370, 270],
+      [370, 250], [365, 235], [360, 225], [355, 218], [350, 215],
+    ],
+  ],
+  { x: 350, y: 194 },
+  [
+    { x: 70, y: 65 }, { x: 200, y: 65 }, { x: 500, y: 65 }, { x: 630, y: 65 },
+    { x: 70, y: 365 }, { x: 200, y: 365 }, { x: 500, y: 365 }, { x: 630, y: 365 },
+  ],
+);
+
+const ashSwitchbacks = experimentalVolcanic(
+  'Ash Switchbacks',
+  'One trail zigzags across the whole field through three exposed turns.',
+  '#493638',
+  [[-30, 70], [95, 70], [95, 165], [605, 165], [605, 265], [95, 265], [95, 355], [605, 355], [660, 395]],
+  [],
+  { x: 660, y: 374 },
+  [
+    { x: 35, y: 35 }, { x: 250, y: 35 }, { x: 450, y: 35 }, { x: 665, y: 35 },
+    { x: 35, y: 395 }, { x: 250, y: 395 }, { x: 450, y: 395 },
+  ],
+);
+
+const shatteredCauseway = experimentalVolcanic(
+  'Shattered Causeway',
+  'Three routes split through the ruins and reunite at the far gate.',
+  '#44383d',
+  [[-30, 215], [75, 215], [155, 215], [215, 110], [330, 110], [445, 110], [520, 215], [600, 215], [660, 215]],
+  [
+    [[-30, 215], [75, 215], [155, 215], [215, 215], [330, 215], [445, 215], [520, 215], [600, 215], [660, 215]],
+    [[-30, 215], [75, 215], [155, 215], [215, 320], [330, 320], [445, 320], [520, 215], [600, 215], [660, 215]],
+  ],
+  { x: 660, y: 194 },
+  [
+    { x: 50, y: 65 }, { x: 180, y: 65 }, { x: 350, y: 65 }, { x: 500, y: 65 },
+    { x: 50, y: 365 }, { x: 180, y: 365 }, { x: 350, y: 365 }, { x: 500, y: 365 },
+  ],
+);
+
+const calderaOrbit = experimentalVolcanic(
+  'Caldera Orbit',
+  'A broad orbit curls inward around a molten crater and ends at its center.',
+  '#49362f',
+  [
+    [-30, 215], [70, 215], [105, 120], [190, 55], [350, 40], [520, 65], [615, 145],
+    [625, 265], [550, 350], [405, 385], [245, 370], [115, 305], [75, 215], [120, 130],
+    [230, 90], [380, 95], [510, 150], [555, 230], [510, 300], [400, 335], [290, 310],
+    [235, 245], [270, 180], [350, 155], [430, 185], [445, 230], [350, 215],
+  ],
+  [],
+  { x: 350, y: 194 },
+  [
+    { x: 35, y: 35 }, { x: 350, y: 35 }, { x: 665, y: 35 },
+    { x: 35, y: 395 }, { x: 350, y: 395 }, { x: 665, y: 395 },
+  ],
+);
+
+const glassLabyrinth = experimentalVolcanic(
+  'Glass Labyrinth',
+  'A hard switchback course snakes between tall obsidian walls.',
+  '#35384a',
+  [[350, -30], [350, 70], [105, 70], [105, 155], [595, 155], [595, 245], [105, 245], [105, 335], [595, 335], [595, 215], [660, 215]],
+  [],
+  { x: 660, y: 194 },
+  [
+    { x: 35, y: 35 }, { x: 230, y: 35 }, { x: 470, y: 35 }, { x: 665, y: 35 },
+    { x: 35, y: 395 }, { x: 230, y: 395 }, { x: 470, y: 395 }, { x: 665, y: 395 },
+  ],
+);
+
+const forkedCrown = experimentalVolcanic(
+  'Forked Crown',
+  'Twin upper and lower trails climb around the crown before joining the nest approach.',
+  '#493c37',
+  [[-30, 215], [80, 215], [150, 155], [190, 75], [310, 75], [390, 130], [500, 130], [560, 215], [660, 215]],
+  [[[ -30, 215], [80, 215], [150, 275], [190, 355], [310, 355], [390, 300], [500, 300], [560, 215], [660, 215]]],
+  { x: 660, y: 194 },
+  [
+    { x: 65, y: 65 }, { x: 250, y: 35 }, { x: 450, y: 65 }, { x: 625, y: 65 },
+    { x: 65, y: 365 }, { x: 250, y: 395 }, { x: 450, y: 365 }, { x: 625, y: 365 },
+  ],
+);
+
+const emberGauntlet = experimentalVolcanic(
+  'Ember Gauntlet',
+  'A narrow, irregular trail doubles back through the fortress before escaping east.',
+  '#44323a',
+  [[-30, 365], [100, 365], [100, 285], [205, 285], [205, 365], [310, 365], [310, 65], [410, 65], [410, 150], [505, 150], [505, 65], [610, 65], [610, 215], [660, 215]],
+  [],
+  { x: 660, y: 194 },
+  [
+    { x: 35, y: 35 }, { x: 190, y: 35 }, { x: 465, y: 35 }, { x: 665, y: 35 },
+    { x: 35, y: 395 }, { x: 190, y: 395 }, { x: 465, y: 395 }, { x: 665, y: 395 },
+  ],
+);
+
 export function bonusAreaAt(
   geometry: Battlefield,
   point: { x: number; y: number },
@@ -285,20 +456,37 @@ export const battlefields: Record<Level, Battlefield> = {
   level1: gorge,
   meadow,
   volcanic,
+  twinCinder,
+  spiralVault,
+  threeGates,
+  ashSwitchbacks,
+  shatteredCauseway,
+  calderaOrbit,
+  glassLabyrinth,
+  forkedCrown,
+  emberGauntlet,
 };
 
+const standardGridBonusAreas: BonusArea[] = [
+  { kind: 'damage', x: 225, y: 25, radius: 24 },
+  { kind: 'range', x: 475, y: 25, radius: 24 },
+  { kind: 'mana', x: 25, y: 75, radius: 24 },
+  { kind: 'food', x: 675, y: 75, radius: 24 },
+  { kind: 'gold', x: 25, y: 25, radius: 24 },
+];
+const experimentalGridBonusAreas: BonusArea[] = [
+  { kind: 'damage', x: 25, y: 25, radius: 24 },
+  { kind: 'range', x: 75, y: 25, radius: 24 },
+  { kind: 'mana', x: 125, y: 25, radius: 24 },
+  { kind: 'food', x: 675, y: 25, radius: 24 },
+  { kind: 'gold', x: 675, y: 325, radius: 24 },
+];
 const gridBattlefields = Object.fromEntries(
   Object.entries(battlefields).map(([level, map]) => [
     level,
     {
       ...map,
-      bonusAreas: [
-        { kind: 'damage', x: 225, y: 25, radius: 24 },
-        { kind: 'range', x: 475, y: 25, radius: 24 },
-        { kind: 'mana', x: 25, y: 75, radius: 24 },
-        { kind: 'food', x: 675, y: 75, radius: 24 },
-        { kind: 'gold', x: 25, y: 25, radius: 24 },
-      ],
+      bonusAreas: map.mobileRouteScale ? experimentalGridBonusAreas : standardGridBonusAreas,
     },
   ]),
 ) as Record<Level, Battlefield>;

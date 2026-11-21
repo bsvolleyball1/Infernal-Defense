@@ -119,7 +119,7 @@ export function tickEvolvedTower(
     return;
   }
   if (!targets.length || tower.cooldown > defenseRules.balanceEpsilon) return;
-  if (['rapid', 'acid', 'sniper'].includes(profile.ability)) {
+  if (['rapid', 'acid', 'chainLightning'].includes(profile.ability)) {
     fireFormProjectile(state, tower, index, targets[0], damage, context, profile);
   } else {
     attackArea(state, tower, targets, damage, events, context, profile);
@@ -180,16 +180,19 @@ function fireFormProjectile(
     color: profile.color,
     ...(tower.type === 'ice' ? { retarget: { origin: { ...context.position }, range: context.range } } : {}),
     effect:
-      profile.ability === 'acid'
+      profile.ability === 'chainLightning'
+        ? { kind: 'chain', radius: profile.radius ?? 35, decay: 0.8 }
+        : profile.ability === 'acid'
         ? {
             kind: 'poison',
             duration: profile.duration ?? 5000,
             slow: defenseRules.poisonSlowMs,
             tickDamage:
               target.max *
-              defenseRules.poisonShotHealthFraction *
+              (profile.poisonHealthFraction ?? defenseRules.poisonShotHealthFraction) *
               damageMultiplier(state, tower.type) *
               context.damageMultiplier,
+            ...(profile.slowMultiplier !== undefined ? { slowMultiplier: profile.slowMultiplier } : {}),
           }
         : { kind: 'none' },
   });
@@ -220,10 +223,18 @@ function attackArea(
           })
         : [target];
   for (const enemy of affected) {
-    if (profile.ability === 'nullify') enemy.nullified = Math.max(enemy.nullified ?? 0, profile.duration ?? 4000);
+    if (profile.ability === 'disable') {
+      enemy.abilityDisabled = Math.max(enemy.abilityDisabled ?? 0, profile.duration ?? 4000);
+      // Older saves and combat code use nullified to represent resistance bypass.
+      enemy.nullified = Math.max(enemy.nullified ?? 0, profile.duration ?? 4000);
+    }
     applyDamage(state, enemy, damage, tower.type, events);
     if (!formTargetable(enemy)) continue;
-    if (profile.ability === 'tar') enemy.slow = Math.max(enemy.slow, profile.duration ?? 2000);
+    if (profile.ability === 'tar') {
+      enemy.slow = Math.max(enemy.slow, profile.duration ?? 2000);
+      if (profile.slowMultiplier !== undefined)
+        enemy.slowMultiplier = Math.min(enemy.slowMultiplier ?? defenseRules.slowMultiplier, profile.slowMultiplier);
+    }
     if (profile.ability === 'earthquake') enemy.frozen = Math.max(enemy.frozen ?? 0, profile.duration ?? 1500);
   }
   state.defense.visuals.push({

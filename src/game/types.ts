@@ -29,13 +29,14 @@ export interface DefenseState {
   impacts: { id: number; x: number; y: number; remaining: number; damage: number }[];
   visuals: {
     id: number;
-    kind: SpellKind;
+    kind: SpellKind | 'lightning';
     x: number;
     y: number;
     radius: number;
     remaining: number;
     color?: string;
-    shape?: 'cone';
+    shape?: 'cone' | 'chain';
+    points?: Point[];
     length?: number;
     targetId?: number;
     directionX?: number;
@@ -108,9 +109,11 @@ export interface Enemy {
   rewarded: boolean;
   frozen?: number;
   poisonDamage?: number;
+  slowMultiplier?: number;
   poisonDamageMultiplier?: number;
   poisonSource?: DragonType | 'spell';
   nullified?: number;
+  abilityDisabled?: number;
   untargetable?: number;
   ghostTriggered?: boolean;
   invulnerable?: number;
@@ -145,7 +148,8 @@ export interface Projectile {
 export type ProjectileEffect =
   | { kind: 'none' }
   | { kind: 'freeze'; chance: number }
-  | { kind: 'poison'; duration: number; slow: number; tickDamage?: number };
+  | { kind: 'poison'; duration: number; slow: number; tickDamage?: number; slowMultiplier?: number }
+  | { kind: 'chain'; radius: number; decay: number };
 
 export interface Egg {
   /** Route on which the egg is carried or dropped. */

@@ -217,6 +217,8 @@ function applyShotEffects(state: DefenseBattle, shot: Projectile, target: Enemy)
         (shot.damageMultiplier ?? 1);
     target.poisonSource = shot.dragon;
     target.slow = Math.max(target.slow, effect.slow);
+    if (effect.slowMultiplier !== undefined)
+      target.slowMultiplier = Math.min(target.slowMultiplier ?? defenseRules.slowMultiplier, effect.slowMultiplier);
   }
 }
 
@@ -230,11 +232,62 @@ export function tickDefenseProjectiles(state: DefenseBattle, dt: number, events:
     if (!advanceProjectile(state, shot, target, dt, defenseRules.projectileHitSlop)) continue;
     applyDamage(state, target, shot.damage, shot.dragon, events);
     applyShotEffects(state, shot, target);
+    const effect = shotEffect(shot);
+    if (effect.kind === 'chain') resolveChainLightning(state, shot, target, effect, events);
     shot.speed = 0;
   }
   state.projectiles = state.projectiles.filter(
     (p) => p.speed > 0 && state.enemies.some((e) => e.id === p.targetId && e.hp > 0 && !e.rewarded),
   );
+}
+
+function resolveChainLightning(
+  state: DefenseBattle,
+  shot: Projectile,
+  firstTarget: Enemy,
+  chain: Extract<ProjectileEffect, { kind: 'chain' }>,
+  events: GameEvent[],
+): void {
+  const path = [
+    shot.towerIndex === undefined ? { x: shot.x, y: shot.y } : towerPosition(state, shot.towerIndex),
+    (() => {
+      const [x, y] = entityPosition(state, firstTarget);
+      return { x, y };
+    })(),
+  ];
+  const hit = new Set([firstTarget.id]);
+  let previous = firstTarget;
+  let damage = shot.damage;
+  while (true) {
+    const nextDamage = damage * chain.decay;
+    if (nextDamage < 3) break;
+    const [x, y] = entityPosition(state, previous);
+    const next = state.enemies
+      .filter((enemy) => !hit.has(enemy.id) && formTargetable(enemy))
+      .map((enemy) => {
+        const [ex, ey] = entityPosition(state, enemy);
+        return { enemy, distance: Math.hypot(ex - x, ey - y), position: { x: ex, y: ey } };
+      })
+      .filter((candidate) => candidate.distance <= chain.radius)
+      .sort((a, b) => a.distance - b.distance || a.enemy.id - b.enemy.id)[0];
+    if (!next) break;
+    hit.add(next.enemy.id);
+    damage = nextDamage;
+    applyDamage(state, next.enemy, damage, shot.dragon, events);
+    path.push(next.position);
+    previous = next.enemy;
+  }
+  state.defense.visuals.push({
+    id: state.nextEntityId++,
+    kind: 'lightning',
+    x: path[0].x,
+    y: path[0].y,
+    radius: chain.radius,
+    remaining: 420,
+    color: shot.color ?? dragonForms.turquoise.color,
+    shape: 'chain',
+    points: path,
+  });
 }
 
 export function towerSummary(state: GameState, tower: Tower): string {

@@ -15,7 +15,7 @@ export function defeatEnemy(state: GameState, enemy: Enemy, events: GameEvent[])
   state.gold += battleRules.enemyGold + (enemy.kind === 'chief' ? battleRules.chiefBonusGold : 0);
   if (state.defense) {
     state.gold += defenseRules.killFoodPerRank * rankOf(state, 'poison', 'foodFromKills');
-    const death = enemyTraits(enemy.kind).onDeath;
+    const death = (enemy.abilityDisabled ?? 0) > 0 ? undefined : enemyTraits(enemy.kind).onDeath;
     if (death) {
       const count = death.minimum + Math.floor(randomValue(state) * death.span);
       for (let i = 0; i < count; i++)

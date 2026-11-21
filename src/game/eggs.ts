@@ -55,7 +55,8 @@ export function moveEnemy(state: GameState, enemy: Enemy, elapsedMs: number): bo
     }
     const slowed = enemy.slow > 0;
     enemy.slow = Math.max(0, enemy.slow - elapsedMs);
-    if (slowed) elapsedMs *= defenseRules.slowMultiplier;
+    if (slowed) elapsedMs *= enemy.slowMultiplier ?? defenseRules.slowMultiplier;
+    if (enemy.slow === 0) delete enemy.slowMultiplier;
   }
   if (!state.defense && enemy.slow > 0) {
     enemy.slow = Math.max(0, enemy.slow - elapsedMs);

@@ -15,10 +15,10 @@ export type DragonAbility =
   | 'explosion'
   | 'focus'
   | 'tar'
-  | 'nullify'
+  | 'disable'
   | 'earthquake'
   | 'radius'
-  | 'sniper'
+  | 'chainLightning'
   | 'mapBeam';
 
 export interface DragonFormDefinition {
@@ -31,6 +31,8 @@ export interface DragonFormDefinition {
   count?: number;
   radius?: number;
   duration?: number;
+  slowMultiplier?: number;
+  poisonHealthFraction?: number;
 }
 
 export const colorForDragon: Record<DragonType, DragonColor> = {
@@ -117,7 +119,7 @@ export const dragonForms: Record<DragonForm, DragonFormDefinition> = {
     color: '#f13843',
     ability: 'beam',
     description: 'Three beams',
-    damage: 15,
+    damage: 18,
     interval: 0,
     count: 3,
   },
@@ -126,14 +128,14 @@ export const dragonForms: Record<DragonForm, DragonFormDefinition> = {
     color: '#b41d45',
     ability: 'focus',
     description: 'Laser focuses on one target',
-    damage: 30,
+    damage: 35,
     interval: 0,
   },
   pink: {
     name: 'Pink',
     color: '#ee78ae',
-    ability: 'nullify',
-    description: 'Removes damage resistance for 4 seconds',
+    ability: 'disable',
+    description: 'Hits disable enemy special abilities for 4 seconds',
     damage: 12,
     interval: 1000,
     duration: 4000,
@@ -143,7 +145,7 @@ export const dragonForms: Record<DragonForm, DragonFormDefinition> = {
     color: '#3982ed',
     ability: 'charged',
     description: 'Three charged attacks',
-    damage: 25,
+    damage: 20,
     interval: 1000,
     count: 3,
   },
@@ -151,46 +153,48 @@ export const dragonForms: Record<DragonForm, DragonFormDefinition> = {
     name: 'Black',
     color: '#54505c',
     ability: 'tar',
-    description: 'Tar slows an area',
+    description: 'Tar slows enemies in a 58-radius area by 75% for 2 seconds',
     damage: 10,
     interval: 1000,
     radius: 58,
     duration: 2000,
+    slowMultiplier: 0.25,
   },
   gray: {
     name: 'Gray',
     color: '#92949a',
     ability: 'earthquake',
-    description: 'Earthquake stuns an area',
-    damage: 20,
-    interval: 1800,
-    radius: 75,
-    duration: 1500,
+    description: 'Earthquake deals area damage and stuns for 1 second in Orange’s explosion radius',
+    damage: 15,
+    interval: 2000,
+    radius: 44,
+    duration: 1000,
   },
   yellow3: {
     name: 'Yellow 3',
     color: '#f3d329',
     ability: 'rapid',
     description: 'Faster attack and damage',
-    damage: 6,
-    interval: 150,
+    damage: 12,
+    interval: 330,
   },
   sun: {
     name: 'Sun',
     color: '#f7a635',
     ability: 'radius',
     description: 'Radius attack',
-    damage: 22,
+    damage: 15,
     interval: 900,
     radius: 70,
   },
   turquoise: {
     name: 'Turquoise',
     color: '#37c8c1',
-    ability: 'sniper',
-    description: 'Lightning sniper',
-    damage: 55,
-    interval: 1000,
+    ability: 'chainLightning',
+    description: 'Lightning hits for 30, then bounces to unhit enemies within 35; damage drops 20% per bounce, stopping below 3 or when no target is close',
+    damage: 30,
+    interval: 1500,
+    radius: 35,
   },
   white: {
     name: 'White',
@@ -205,8 +209,8 @@ export const dragonForms: Record<DragonForm, DragonFormDefinition> = {
     color: '#8954cc',
     ability: 'cone',
     description: 'Larger plasma breath cone',
-    damage: 22,
-    interval: 900,
+    damage: 15,
+    interval: 1100,
     radius: 72,
   },
   orange2: {
@@ -214,18 +218,20 @@ export const dragonForms: Record<DragonForm, DragonFormDefinition> = {
     color: '#ed782c',
     ability: 'explosion',
     description: 'Larger area explosion',
-    damage: 42,
-    interval: 1100,
+    damage: 18,
+    interval: 1500,
     radius: 82,
   },
   green2: {
     name: 'Green 2',
     color: '#55a83c',
     ability: 'acid',
-    description: 'Stronger damage over time',
-    damage: 8,
+    description: 'Acid deals 2% of max HP per second before modifiers and slows movement by 75% for 3 seconds',
+    damage: 6,
     interval: 250,
     duration: 5000,
+    slowMultiplier: 0.25,
+    poisonHealthFraction: 0.02,
   },
 };
 

@@ -72,14 +72,22 @@ export function validateDefense(value: unknown): asserts value is DefenseState {
   for (const visual of value.visuals as unknown[]) {
     record(visual);
     point(visual, width, height);
+    if (visual.points !== undefined) {
+      check(Array.isArray(visual.points) && visual.points.length >= 2 && visual.points.length <= 100, 'Invalid visual path.');
+      for (const pathPoint of visual.points as unknown[]) {
+        record(pathPoint);
+        point(pathPoint, width, height);
+      }
+    }
     if (visual.color !== undefined)
       check(typeof visual.color === 'string' && /^#[0-9a-f]{6}$/i.test(visual.color), 'Invalid visual color.');
     check(
       integer(visual.id, 1) &&
-        ['fire', 'ice', 'poison'].includes(visual.kind as string) &&
+        ['fire', 'ice', 'poison', 'lightning'].includes(visual.kind as string) &&
         finite(visual.remaining, 0, 3000) &&
         finite(visual.radius, 0, 10000) &&
-        (visual.shape === undefined || visual.shape === 'cone') &&
+        (visual.shape === undefined || visual.shape === 'cone' || visual.shape === 'chain') &&
+        (visual.shape !== 'chain' || Array.isArray(visual.points)) &&
         (visual.length === undefined || finite(visual.length, 0, 10000)) &&
         (visual.directionX === undefined || finite(visual.directionX, -1, 1)) &&
         (visual.directionY === undefined || finite(visual.directionY, -1, 1)) &&
@@ -131,12 +139,14 @@ export function validateDefenseEntities(state: GameState): void {
       'poisonDamageMultiplier',
       'untargetable',
       'nullified',
+      'abilityDisabled',
       'invulnerable',
       'deathDelay',
       'lastHitAgo',
       'summonPause',
     ] as const)
       if (enemy[key] !== undefined) check(finite(enemy[key]), `Invalid ${key}.`);
+    if (enemy.slowMultiplier !== undefined) check(finite(enemy.slowMultiplier, 0, 1), 'Invalid slow multiplier.');
     // A 5000ms travel at the 1000/60 step undershoots zero by a rounding error.
     if (enemy.summonClock !== undefined)
       check(finite(enemy.summonClock, -defenseRules.balanceEpsilon), 'Invalid summonClock.');
@@ -148,12 +158,16 @@ export function validateDefenseEntities(state: GameState): void {
   for (const shot of state.projectiles) {
     if (shot.effect !== undefined) {
       record(shot.effect);
-      check(['none', 'freeze', 'poison'].includes(shot.effect.kind), 'Invalid projectile effect.');
+      check(['none', 'freeze', 'poison', 'chain'].includes(shot.effect.kind), 'Invalid projectile effect.');
       if (shot.effect.kind === 'freeze') check(finite(shot.effect.chance, 0, 1), 'Invalid freeze payload.');
+      if (shot.effect.kind === 'chain')
+        check(finite(shot.effect.radius, 0, 10000) && finite(shot.effect.decay, 0, 1), 'Invalid chain payload.');
       if (shot.effect.kind === 'poison') {
         check(finite(shot.effect.duration, 0, 5000) && finite(shot.effect.slow), 'Invalid poison payload.');
         if (shot.effect.tickDamage !== undefined)
           check(finite(shot.effect.tickDamage), 'Invalid poison damage payload.');
+        if (shot.effect.slowMultiplier !== undefined)
+          check(finite(shot.effect.slowMultiplier, 0, 1), 'Invalid poison slow multiplier.');
       }
     }
     if (shot.retarget !== undefined) {

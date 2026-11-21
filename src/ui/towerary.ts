@@ -80,7 +80,14 @@ export function renderTowerary(): void {
           ['Tier', String(tier)],
           ['Damage', String(profile.damage)],
           ['Attack', profile.interval ? `${profile.interval / 1000}s interval` : 'Continuous'],
-          ['Ability', profile.ability],
+          [
+            'Ability',
+            profile.ability === 'chainLightning'
+              ? 'Chain lightning'
+              : profile.ability === 'disable'
+                ? 'Disable special abilities'
+                : profile.ability,
+          ],
         ]) {
           const term = document.createElement('dt');
           const dd = document.createElement('dd');

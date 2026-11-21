@@ -42,6 +42,21 @@ function volcanicTerrain(): string {
 export function themedBattlefield(map: Battlefield, scenery = '', grid = false): string {
   const volcanic = map.theme === 'volcanic';
   const routes = routesFor(map).map((path) => path.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' '));
+  const entries = new Map<string, string>();
+  for (const route of routesFor(map)) {
+    const [startX, startY] = route[0];
+    const [nextX, nextY] = route[1];
+    let x = Math.max(18, Math.min(map.width - 18, startX));
+    let y = Math.max(18, Math.min(map.height - 18, startY));
+    if (startX < 0) x = 18;
+    else if (startX > map.width) x = map.width - 18;
+    if (startY < 0) y = 18;
+    else if (startY > map.height) y = map.height - 18;
+    const angle = (Math.atan2(nextY - startY, nextX - startX) * 180) / Math.PI;
+    const key = `${x.toFixed(1)}:${y.toFixed(1)}`;
+    entries.set(key, `<g transform="translate(${x} ${y}) rotate(${angle})" fill="#f2e5bc"><path d="M0-10L13 0 0 10V4H-9V-4H0Z"/></g>`);
+  }
+  const entryArrows = [...entries.values()].join('');
   const paths = (stroke: string, width: number, ids = false) =>
     routes
       .map(
@@ -53,7 +68,7 @@ export function themedBattlefield(map: Battlefield, scenery = '', grid = false):
     ${paths(volcanic ? '#292332' : '#486245', 48)}
     ${paths(volcanic ? '#8b7173' : '#b9aa79', 37, true)}
     ${paths(volcanic ? '#b69a90' : '#e0d0a0', 28)}
-    <g transform="translate(18 ${map.path[0][1]})" fill="#f2e5bc"><path d="M0-10L13 0 0 10V4H-9V-4H0Z"/></g>
+    ${entryArrows}
     ${volcanic ? '<g fill="#f3ce96"><path d="M210 171l9-16 4 11 11-3-10 17 0-12Z"/><path d="M210 259l9 16 4-11 11 3-10-17 0 12Z"/></g>' : ''}
     ${battlefieldLayers(map, scenery, grid)}`;
 }

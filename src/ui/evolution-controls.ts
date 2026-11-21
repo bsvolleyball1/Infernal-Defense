@@ -147,7 +147,6 @@ export function bindEvolutionControls(
   };
   (
     [
-      ['red', '#upgrade'],
       ['blue', '#mixBlue'],
       ['yellow', '#mixYellow'],
     ] as [DragonColor, string][]

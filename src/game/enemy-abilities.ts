@@ -14,6 +14,7 @@ export function tickEnemyAbilities(state: DefenseBattle, enemy: Enemy, dt: numbe
   subject.untargetable = Math.max(0, subject.untargetable - dt);
   subject.invulnerable = Math.max(0, subject.invulnerable - dt);
   if (subject.nullified !== undefined) subject.nullified = Math.max(0, subject.nullified - dt);
+  if (subject.abilityDisabled !== undefined) subject.abilityDisabled = Math.max(0, subject.abilityDisabled - dt);
   subject.lastHitAgo += dt;
   if (subject.deathDelay > 0) {
     subject.deathDelay = Math.max(0, subject.deathDelay - dt);
@@ -34,9 +35,10 @@ export function tickEnemyAbilities(state: DefenseBattle, enemy: Enemy, dt: numbe
   }
   if (subject.hp <= 0) return false;
   const traits = enemyTraits(subject.kind);
-  if (traits.regen && subject.lastHitAgo >= traits.regen.delayMs)
+  const abilityActive = (subject.abilityDisabled ?? 0) <= 0;
+  if (abilityActive && traits.regen && subject.lastHitAgo >= traits.regen.delayMs)
     subject.hp = Math.min(subject.max, subject.hp + (subject.max * traits.regen.fractionPerSecond * dt) / 1000);
-  if (traits.healAura) {
+  if (abilityActive && traits.healAura) {
     const [x, y] = entityPosition(state, subject);
     for (const other of state.enemies) {
       if (other === subject || other.hp <= 0 || withDefenseTimers(other).deathDelay > 0) continue;
@@ -45,7 +47,7 @@ export function tickEnemyAbilities(state: DefenseBattle, enemy: Enemy, dt: numbe
         other.hp = Math.min(other.max, other.hp + (other.max * traits.healAura.fractionPerSecond * dt) / 1000);
     }
   }
-  if (traits.summoner) return tickSummoner(state, subject, dt, traits.summoner);
+  if (abilityActive && traits.summoner) return tickSummoner(state, subject, dt, traits.summoner);
   return true;
 }
 

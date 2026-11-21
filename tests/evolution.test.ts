@@ -455,6 +455,20 @@ describe('evolved combat and exact persistence', () => {
     tickEnemyAbilities(state, target, remainingTick, []);
     expect(target.hp).toBe(hpBeforePoisonTick - target.max * 0.01);
   });
+  it('chains Turquoise lightning to nearby unhit enemies with decaying damage', () => {
+    const state = battle('turquoise');
+    tickDefenseTowers(state, 16, []);
+    expect(state.projectiles[0]?.effect).toEqual({ kind: 'chain', radius: 35, decay: 0.8 });
+    tickDefenseProjectiles(state, 10000, []);
+    const hit = state.enemies
+      .filter((enemy) => enemy.hp < enemy.max)
+      .sort((a, b) => a.hp - b.hp);
+    expect(hit.length).toBeGreaterThan(1);
+    expect(state.defense.visuals.at(-1)?.points?.length).toBe(hit.length + 1);
+    expect(state.defense.visuals.at(-1)?.remaining).toBe(420);
+    expect(hit[1]?.max! - hit[1]?.hp!).toBeCloseTo((hit[0]!.max - hit[0]!.hp) * 0.8);
+    expect(hit[2]?.max! - hit[2]?.hp!).toBeCloseTo((hit[1]!.max - hit[1]!.hp) * 0.8);
+  });
   it('expires nullification and restores resistance', () => {
     const state = battle('pink'),
       enemy = state.enemies[0];

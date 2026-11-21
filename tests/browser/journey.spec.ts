@@ -43,7 +43,7 @@ test('startup is save-first and creates player progress before level selection',
 
 test('lists the three base levels after all fork levels', async ({ page }) => {
   await newPlayer(page);
-  await expect(page.locator('[data-level]')).toHaveCount(10);
+  await expect(page.locator('[data-level]')).toHaveCount(19);
   expect(
     await page
       .locator('[data-level]')
@@ -59,6 +59,15 @@ test('lists the three base levels after all fork levels', async ({ page }) => {
     'level1',
     'meadow',
     'volcanic',
+    'twinCinder',
+    'spiralVault',
+    'threeGates',
+    'ashSwitchbacks',
+    'shatteredCauseway',
+    'calderaOrbit',
+    'glassLabyrinth',
+    'forkedCrown',
+    'emberGauntlet',
   ]);
 });
 
@@ -111,7 +120,7 @@ test('two completed levels and rewards carry into a third level in the same play
   expect((await saved(page)).state.bankedGold).toBe(112);
   await page.locator('#resultContinue').click();
   await page.locator('#upgradeToLevels').click();
-  await expect(page.locator('#journeyCleared')).toHaveText('2 / 10 levels cleared');
+  await expect(page.locator('#journeyCleared')).toHaveText('2 / 19 levels cleared');
   await page.locator('[data-level="volcanic"]').click();
   const next = await saved(page);
   expect(next.journey).toEqual({ activeBattle: true, completedLevels: ['level1', 'meadow'] });
