@@ -1,5 +1,3 @@
-These 4 need to be removed and the current levels' monsters need to be changed out - pass raider, iron guard, ash runner, raid chief
-
 Audio added - each dragon attack, Demons death sounds. Music added. 
 
 Additional levels added

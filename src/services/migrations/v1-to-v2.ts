@@ -4,8 +4,9 @@ import { createDefenseState } from '../../game/defense-state';
 import { nodeIndex } from '../../content/upgrades';
 import { terminalRewardGold } from '../../game/rewards';
 import { createInitialState } from '../../game/state';
+import { isDefenseMonster } from '../../content/enemies';
 import type { GameState } from '../../game/types';
-import { eggs, kinds, towers, validateSave } from '../save-schema';
+import { eggs, towers, validateSave } from '../save-schema';
 import type { SaveDataV2 } from '../save-schema';
 import { array, check, choice, integer, number, object, own } from '../validation/primitives';
 import type { RecordValue } from '../validation/primitives';
@@ -81,8 +82,12 @@ export function migrateV1ToV2(value: RecordValue): SaveDataV2 {
     state.activeLevel = value.activeLevel as GameState['activeLevel'];
   }
   if (own(value, 'knownMonsters')) {
-    kinds(value.knownMonsters, false);
-    state.knownMonsters = [...new Set(value.knownMonsters as string[])];
+    array(value.knownMonsters, 'Legacy bestiary');
+    state.knownMonsters = [
+      ...new Set(
+        value.knownMonsters.filter((kind): kind is string => typeof kind === 'string' && isDefenseMonster(kind)),
+      ),
+    ];
   }
   if (own(value, 'towers')) {
     towers(value.towers, map, true);

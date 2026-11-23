@@ -69,6 +69,7 @@ export function bindMenuControls(targets: MenuBindingTargets): void {
     if (button) journeys.buyPermanent(permanentCommand(button));
   });
   element('#startTestMode').addEventListener('click', () => journeys.startTestMode());
+  element('#startEndlessMode').addEventListener('click', () => journeys.startEndlessMode());
   element('#journeyResume').addEventListener('click', () => journeys.resumeBattle());
   element('#abandonBattle').addEventListener('click', () => navigation.abandonBattle());
   element('#journeyExit').addEventListener('click', () => journeys.exit());

@@ -18,10 +18,6 @@ import zombieTrain from '../assets/monsters/zombieTrain.png';
 import type { MonsterKind } from '../game/types';
 
 const portraits: Record<MonsterKind, string> = {
-  scout: imp,
-  shield: gargoyle,
-  runner: seaSerpent,
-  chief: devil,
   imp,
   seaSerpent,
   demon,

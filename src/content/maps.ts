@@ -358,6 +358,29 @@ const emberGauntlet = experimentalVolcanic(
   ],
 );
 
+const endlessCore: Point[] = [
+  [350, -30], [350, 25], [650, 25], [675, 50], [675, 375], [650, 405], [50, 405], [25, 375],
+  [25, 200], [125, 125], [575, 125], [625, 175], [625, 250], [575, 300], [125, 300], [100, 275],
+  [100, 200], [150, 150], [550, 150], [575, 175], [525, 225], [175, 225], [150, 200], [350, 215],
+];
+const endlessBastion = experimentalVolcanic(
+  'Endless Bastion',
+  'Four gates feed a tightening spiral. Each wave grows larger and tougher until the nest falls.',
+  '#382f42',
+  endlessCore,
+  [
+    [[730, 200], [700, 200], [675, 200], ...endlessCore.slice(3)],
+    [[350, 460], [350, 430], [350, 405], ...endlessCore.slice(6)],
+    [[-30, 200], [0, 200], [25, 200], ...endlessCore.slice(9)],
+  ],
+  { x: 350, y: 194 },
+  [
+    { x: 150, y: 75 }, { x: 250, y: 75 }, { x: 350, y: 75 }, { x: 450, y: 75 }, { x: 550, y: 75 },
+    { x: 625, y: 75 }, { x: 75, y: 100 }, { x: 75, y: 325 },
+    { x: 150, y: 350 }, { x: 250, y: 350 }, { x: 350, y: 350 }, { x: 450, y: 350 }, { x: 550, y: 350 },
+  ],
+);
+
 export function bonusAreaAt(
   geometry: Battlefield,
   point: { x: number; y: number },
@@ -465,6 +488,7 @@ export const battlefields: Record<Level, Battlefield> = {
   glassLabyrinth,
   forkedCrown,
   emberGauntlet,
+  endless: endlessBastion,
 };
 
 const standardGridBonusAreas: BonusArea[] = [

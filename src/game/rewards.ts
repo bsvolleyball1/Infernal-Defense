@@ -12,7 +12,9 @@ export function defeatEnemy(state: GameState, enemy: Enemy, events: GameEvent[])
   dropEgg(state, enemy);
   enemy.rewarded = true;
   state.enemiesKilled++;
-  state.gold += battleRules.enemyGold + (enemy.kind === 'chief' ? battleRules.chiefBonusGold : 0);
+  state.gold += state.defense
+    ? defenseRules.enemyKillFood
+    : battleRules.enemyGold + (enemy.max >= 500 ? battleRules.bossBonusGold : 0);
   if (state.defense) {
     state.gold += defenseRules.killFoodPerRank * rankOf(state, 'poison', 'foodFromKills');
     const death = (enemy.abilityDisabled ?? 0) > 0 ? undefined : enemyTraits(enemy.kind).onDeath;

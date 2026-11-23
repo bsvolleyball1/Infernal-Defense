@@ -119,7 +119,7 @@ function createSaveCard(index: number, read: SlotResult): HTMLElement {
     const state = read.data.state;
     const journey = read.data.journey ?? importJourney(state);
     const current = journey.activeBattle
-      ? `${getMap(state.activeLevel, state.defense?.ruleset, state.defense?.mobileLayout).name} · Wave ${state.wave}/5`
+      ? `${getMap(state.activeLevel, state.defense?.ruleset, state.defense?.mobileLayout).name} · Wave ${state.wave}${state.activeLevel === 'endless' ? '' : '/5'}`
       : 'Choose a level';
     meta.textContent = `${journey.completedLevels.length} levels cleared · ${formatGold(state.bankedGold)} gold banked · ${current} · Last played ${new Date(read.data.savedAt).toLocaleDateString()}`;
   } else {

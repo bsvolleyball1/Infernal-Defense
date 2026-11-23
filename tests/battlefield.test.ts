@@ -11,7 +11,7 @@ import type { Enemy, Level } from '../src/game/types';
 function enemy(routeId: number, progress = 8): Enemy {
   return {
     id: 12,
-    kind: 'scout',
+    kind: 'imp',
     hp: 45,
     max: 45,
     spd: 0.72,

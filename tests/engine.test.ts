@@ -8,7 +8,7 @@ import type { DragonType, Enemy, GameState, Projectile } from '../src/game/types
 function enemy(overrides: Partial<Enemy> = {}): Enemy {
   return {
     id: 6,
-    kind: 'scout',
+    kind: 'imp',
     hp: 45,
     max: 45,
     spd: 0,
@@ -74,12 +74,12 @@ describe('original content and initial state', () => {
       ['Thorn', 50, 7, 760, 125],
     ]);
     expect(waves.map((groups) => groups.reduce((sum, group) => sum + group.n, 0))).toEqual([10, 12, 18, 18, 19]);
-    expect(waves[4][2]).toEqual({ kind: 'chief', n: 1, hp: 900, spd: 0.4 });
-    expect((['scout', 'shield', 'runner', 'chief'] as const).map((kind) => monsters[kind].name)).toEqual([
-      'Pass raider',
-      'Iron guard',
-      'Ash runner',
-      'Raid chief',
+    expect(waves[4][2]).toEqual({ kind: 'devil', n: 1, hp: 900, spd: 0.4 });
+    expect((['imp', 'gargoyle', 'seaSerpent', 'devil'] as const).map((kind) => monsters[kind].name)).toEqual([
+      'Imp',
+      'Gargoyle',
+      'Sea Serpent',
+      'Devil',
     ]);
   });
 
@@ -221,17 +221,22 @@ describe('commands and economy', () => {
 
 describe('simulation clock and scheduled spawning', () => {
   it('moves enemies at half speed in both legacy and defense battles', () => {
+    const segmentLength = (index: number) =>
+      Math.hypot(map.path[index + 1][0] - map.path[index][0], map.path[index + 1][1] - map.path[index][1]);
+    const averageSegmentLength =
+      map.path.slice(0, -1).reduce((sum, _, index) => sum + segmentLength(index), 0) / (map.path.length - 1);
+    const worldTravel = 0.72 * 100 * 0.0045 * 0.5 * averageSegmentLength;
     const legacyEnemy = enemy({ spd: 0.72, progress: 1 });
     const legacy = battle({ enemies: [legacyEnemy] }).state;
     moveEnemy(legacy, legacyEnemy, 100);
-    expect(legacyEnemy.progress).toBeCloseTo(1 + 0.72 * 100 * 0.0045 * 0.5);
+    expect(legacyEnemy.progress).toBeCloseTo(1 + worldTravel / segmentLength(1));
 
     const defenseEnemy = enemy({ spd: 0.72, progress: 1 });
     const defense = createDefenseState();
     defense.phase = 'battle';
     defense.wave = 1;
     moveEnemy(defense, defenseEnemy, 100);
-    expect(defenseEnemy.progress).toBeCloseTo(1 + 0.72 * 100 * 0.0045 * 0.5);
+    expect(defenseEnemy.progress).toBeCloseTo(1 + worldTravel / segmentLength(1));
   });
 
   it('does not pause ready states when leaving the game or loading a between-wave save', () => {
@@ -295,7 +300,7 @@ describe('simulation clock and scheduled spawning', () => {
     engine.dispatch({ type: 'startWave' });
     expect(engine.state).toMatchObject({ phase: 'battle', wave: 1, enemiesSummoned: 0 });
     expect(engine.state.spawnSchedule).toHaveLength(10);
-    expect(engine.state.spawnSchedule[0]).toEqual({ kind: 'scout', hp: 45, spd: 0.72, at: 1234 });
+    expect(engine.state.spawnSchedule[0]).toEqual({ kind: 'imp', hp: 67.5, spd: 0.72, at: 1234 });
     expect(engine.state.spawnSchedule[9].at).toBe(1234 + 9 * 656);
     const state = engine.snapshot();
     expect(engine.dispatch({ type: 'startWave' })).toEqual([]);
@@ -324,8 +329,19 @@ describe('simulation clock and scheduled spawning', () => {
     fast.dispatch({ type: 'speed', speed: 2 });
     normal.step(10);
     fast.step(10);
-    expect(normal.state.enemies[0].progress).toBeCloseTo(0.72 * 10 * 0.0045 * 0.5);
-    expect(fast.state.enemies[0].progress).toBeCloseTo(0.72 * 20 * 0.0045 * 0.5);
+    const firstSegmentLength = Math.hypot(map.path[1][0] - map.path[0][0], map.path[1][1] - map.path[0][1]);
+    const averageSegmentLength =
+      map.path.slice(0, -1).reduce((sum, _, index) => {
+        const [x, y] = map.path[index];
+        const [nextX, nextY] = map.path[index + 1];
+        return sum + Math.hypot(nextX - x, nextY - y);
+      }, 0) / (map.path.length - 1);
+    expect(normal.state.enemies[0].progress).toBeCloseTo(
+      (0.72 * 10 * 0.0045 * 0.5 * averageSegmentLength) / firstSegmentLength,
+    );
+    expect(fast.state.enemies[0].progress).toBeCloseTo(
+      (0.72 * 20 * 0.0045 * 0.5 * averageSegmentLength) / firstSegmentLength,
+    );
     for (let i = 0; i < 33; i++) {
       normal.step(10);
       fast.step(10);
@@ -341,7 +357,7 @@ describe('simulation clock and scheduled spawning', () => {
       enemies: [target],
       towers: [{ type: 'fire', level: 1, cooldown: 300 }, null, null, null, null],
       projectiles: [shot(target, 'fire', { x: -100 })],
-      spawnSchedule: [{ kind: 'runner', hp: 55, spd: 1.22, at: 500 }],
+      spawnSchedule: [{ kind: 'seaSerpent', hp: 55, spd: 1.22, at: 500 }],
     });
     engine.dispatch({ type: 'pause' });
     const paused = engine.snapshot();
@@ -385,7 +401,7 @@ describe('simulation clock and scheduled spawning', () => {
     const engine = battle({
       enemies: Array.from({ length: 50 }, (_, i) => enemy({ id: i + 6 })),
       nextEntityId: 56,
-      spawnSchedule: [{ kind: 'scout', hp: 45, spd: 0.72, at: 0 }],
+      spawnSchedule: [{ kind: 'imp', hp: 45, spd: 0.72, at: 0 }],
     });
     engine.step(10);
     expect(engine.state.enemies).toHaveLength(50);
@@ -489,8 +505,8 @@ describe('combat formulas and rewards', () => {
       projectiles: [shot(target), shot(target, 'fire', { id: 21 })],
     });
     const events = engine.step(10);
-    expect(engine.state).toMatchObject({ gold: 132, enemiesKilled: 1, knownMonsters: ['scout'] });
-    expect(events.filter((event) => event.type === 'discovery')).toEqual([{ type: 'discovery', kind: 'scout' }]);
+    expect(engine.state).toMatchObject({ gold: 132, enemiesKilled: 1, knownMonsters: ['imp'] });
+    expect(events.filter((event) => event.type === 'discovery')).toEqual([{ type: 'discovery', kind: 'imp' }]);
     expect(engine.state.projectiles).toHaveLength(0);
     expect(engine.state.enemies.map((item) => item.id)).toEqual([7]);
     engine.state.projectiles.push(shot(engine.state.enemies[0], 'fire', { damage: 100 }));
@@ -498,17 +514,17 @@ describe('combat formulas and rewards', () => {
     expect(engine.state.enemiesKilled).toBe(2);
   });
 
-  it('discovers poison kills and preserves the chief bonus and wave-clear gold', () => {
-    const target = enemy({ kind: 'chief', hp: 4, poison: 100, poisonD: 10 });
+  it('discovers poison kills and preserves the legacy boss bonus and wave-clear gold', () => {
+    const target = enemy({ kind: 'devil', hp: 4, poison: 100, poisonD: 10 });
     const engine = battle({ enemies: [target] });
     const events = engine.step(10);
     expect(engine.state).toMatchObject({
       phase: 'ready',
       gold: 120 + 132 + 35,
       enemiesKilled: 1,
-      knownMonsters: ['chief'],
+      knownMonsters: ['devil'],
     });
-    expect(events).toContainEqual({ type: 'discovery', kind: 'chief' });
+    expect(events).toContainEqual({ type: 'discovery', kind: 'devil' });
     expect(engine.state.bankedGold).toBe(0);
   });
 
@@ -527,7 +543,16 @@ describe('egg theft, rescue, and run completion', () => {
     expect(engine.state.enemies[0]).toMatchObject({ progress: 16, carryingEgg: 1, returning: true });
     expect(engine.state.eggs[0]).toMatchObject({ status: 'carried', carrier: 6, progress: null });
     engine.step(10);
-    expect(engine.state.enemies[0].progress).toBeCloseTo(16 - 0.72 * 10 * 0.0045 * 0.5);
+    const averageSegmentLength =
+      map.path.slice(0, -1).reduce((sum, _, index) => {
+        const [x, y] = map.path[index];
+        const [nextX, nextY] = map.path[index + 1];
+        return sum + Math.hypot(nextX - x, nextY - y);
+      }, 0) / (map.path.length - 1);
+    const lastSegment = Math.hypot(map.path[16][0] - map.path[15][0], map.path[16][1] - map.path[15][1]);
+    expect(engine.state.enemies[0].progress).toBeCloseTo(
+      16 - (0.72 * 10 * 0.0045 * 0.5 * averageSegmentLength) / lastSegment,
+    );
   });
 
   it('drops a rescued egg at the carrier position and lets a later raider pick it up', () => {
@@ -575,7 +600,7 @@ describe('egg theft, rescue, and run completion', () => {
       enemiesKilled: 9,
       enemiesSummoned: 15,
       enemies: [carrier, enemy({ id: 7, hp: 1, poison: 100, poisonD: 1 })],
-      spawnSchedule: [{ kind: 'chief', hp: 900, spd: 0.4, at: 1000 }],
+      spawnSchedule: [{ kind: 'devil', hp: 900, spd: 0.4, at: 1000 }],
       projectiles: [shot(carrier)],
     });
     engine.state.eggs.forEach((egg) => {
@@ -633,7 +658,7 @@ describe('egg theft, rescue, and run completion', () => {
   });
 
   it('does not clear a wave while scheduled enemies remain', () => {
-    const engine = battle({ enemies: [], spawnSchedule: [{ kind: 'scout', hp: 45, spd: 0.72, at: 500 }] });
+    const engine = battle({ enemies: [], spawnSchedule: [{ kind: 'imp', hp: 45, spd: 0.72, at: 500 }] });
     engine.step(10);
     expect(engine.state).toMatchObject({ phase: 'battle', gold: 120 });
   });
@@ -656,8 +681,8 @@ describe('snapshot and exact restore', () => {
     const state = battle({
       towers: [{ type: 'fire', level: 1, cooldown: 100 }, null, null, null, null],
       projectiles: [shot(enemy())],
-      spawnSchedule: [{ kind: 'scout', hp: 45, spd: 0.72, at: 500 }],
-      knownMonsters: ['scout'],
+      spawnSchedule: [{ kind: 'imp', hp: 45, spd: 0.72, at: 500 }],
+      knownMonsters: ['imp'],
     }).snapshot();
     const engine = new GameEngine(state);
     const expected = engine.snapshot();
@@ -667,7 +692,7 @@ describe('snapshot and exact restore', () => {
     snapshot.projectiles[0].damage = 10000;
     snapshot.eggs[0].status = 'escaped';
     snapshot.spawnSchedule[0].at = 0;
-    snapshot.knownMonsters.push('chief');
+    snapshot.knownMonsters.push('devil');
     expect(engine.snapshot()).toEqual(expected);
     state.enemies[0].hp = 1;
     expect(engine.snapshot()).toEqual(expected);
@@ -687,7 +712,7 @@ describe('snapshot and exact restore', () => {
       chosen: 'ice',
       selected: 0,
       nextEntityId: 21,
-      spawnSchedule: [{ kind: 'chief', hp: 900, spd: 0.4, at: 1678 }],
+      spawnSchedule: [{ kind: 'devil', hp: 900, spd: 0.4, at: 1678 }],
     }).snapshot();
     state.eggs[0] = { id: 1, status: 'carried', progress: null, carrier: 6 };
     const engine = new GameEngine();

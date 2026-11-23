@@ -96,9 +96,6 @@ Upstream uses `performance.now()` for charge state, wall-clock attack timers, `s
 
 ### P1 — Add an explicit compatibility policy before changing combat rules
 
-The current validator only recognizes `scout`, `shield`, `runner`, and `chief`. A v1 slot from the updated source containing discovered tutorial monsters will currently be reported as unreadable, even though its data is legitimate. Also, existing modular saves have no charges, freeze, poison-damage, RNG, or combat-ruleset fields.
-
-- [ ] Extend monster validation and global bestiary retention for all seven IDs before loading updated-source journeys.
 - [ ] Add a combat/content ruleset identifier, independent of the save schema version.
 - [ ] Recommended: keep existing v2 battles on the original ruleset and use the updated ruleset for newly started journeys. This avoids reinterpreting an interrupted original battle halfway through an app update.
 - [ ] Explicitly normalize older v2 states with missing new fields; do not label them corrupt or silently overwrite them.

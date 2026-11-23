@@ -2,16 +2,43 @@ import { getMap, routesFor, waves } from '../content/catalog';
 import { finishBattle } from './rewards';
 import { battleRules, waveReward } from './rules';
 import type { GameEvent, GameState } from './types';
-import { defenseWaves, tutorialRoster, enemyRoster, isDefenseMonster, movementSpeed } from '../content/enemies';
+import {
+  defenseWaves,
+  tutorialRoster,
+  enemyRoster,
+  enemyHealthMultiplier,
+  isDefenseMonster,
+  movementSpeed,
+} from '../content/enemies';
 import { createEnemy } from './enemy-factory';
 import { defenseRules } from '../content/defense-rules';
+import { randomValue } from './defense-state';
+import type { DefenseBattle } from './types';
+
+function endlessWave(state: DefenseBattle, wave: number): [keyof typeof enemyRoster, number][] {
+  const maxDifficulty = Math.min(10, 3 + Math.floor((wave - 1) / 2));
+  const pool = Object.entries(enemyRoster)
+    .filter(([, enemy]) => enemy.difficulty <= maxDifficulty)
+    .sort(([, a], [, b]) => a.difficulty - b.difficulty)
+    .map(([kind]) => kind as keyof typeof enemyRoster);
+  const count = Math.min(60, 8 + wave * 2);
+  const groups = new Map<keyof typeof enemyRoster, number>();
+  for (const kind of pool.slice(0, count)) groups.set(kind, 1);
+  for (let index = pool.length; index < count; index++) {
+    const pick = Math.pow(randomValue(state), 0.65);
+    const kind = pool[Math.min(pool.length - 1, Math.floor(pick * pool.length))];
+    groups.set(kind, (groups.get(kind) ?? 0) + 1);
+  }
+  return [...groups.entries()];
+}
 
 export function startWave(state: GameState): GameEvent[] {
   const d = state.defense,
-    sandbox = d?.mode === 'sandbox';
+    sandbox = d?.mode === 'sandbox',
+    endless = d !== undefined && state.activeLevel === 'endless';
   if (
     state.phase !== 'ready' ||
-    (!sandbox && state.wave >= waves.length) ||
+    (!sandbox && !endless && state.wave >= waves.length) ||
     !state.eggs.some((egg) => egg.status !== 'escaped')
   )
     return [];
@@ -36,13 +63,15 @@ export function startWave(state: GameState): GameEvent[] {
       ? Object.entries(d.testWave)
           .filter(([kind, count]) => isDefenseMonster(kind) && (count ?? 0) > 0)
           .map(([kind, count]) => [kind, count ?? 0] as const)
-      : (state.activeLevel === 'tutorial' ? tutorialRoster : defenseWaves)[state.wave - 1];
+      : endless
+        ? endlessWave(state as DefenseBattle, state.wave)
+        : (state.activeLevel === 'tutorial' ? tutorialRoster : defenseWaves)[state.wave - 1];
     groups = entries.map(([kind, n]) => {
       const stats = enemyRoster[kind as keyof typeof enemyRoster];
       return {
         kind: kind as keyof typeof enemyRoster,
         n,
-        hp: stats.hp,
+        hp: stats.hp * (endless ? 1 + (state.wave - 1) * 0.08 : 1),
         spd: movementSpeed(stats.rating),
       };
     });
@@ -56,7 +85,7 @@ export function startWave(state: GameState): GameEvent[] {
     for (let index = 0; index < group.n; index++) {
       state.spawnSchedule.push({
         kind: group.kind,
-        hp: group.hp,
+        hp: d ? group.hp : group.hp * enemyHealthMultiplier,
         spd: group.spd,
         at,
         ...(routeCount > 1 ? { routeId: state.spawnSchedule.length % routeCount } : {}),
@@ -104,7 +133,8 @@ export function finishWaveIfClear(state: GameState, events: GameEvent[]): void {
     return;
   }
   state.gold += waveReward(state.wave);
-  const isFinalWave = state.wave >= waves.length;
+  const endless = state.defense !== undefined && state.activeLevel === 'endless';
+  const isFinalWave = !endless && state.wave >= waves.length;
   events.push({
     type: 'message',
     text: isFinalWave

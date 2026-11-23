@@ -100,7 +100,7 @@ test('two completed levels and rewards carry into a third level in the same play
   state.phase = 'battle';
   state.wave = 5;
   state.paused = true;
-  state.knownMonsters = ['scout'];
+  state.knownMonsters = ['imp'];
   await page.goto('./');
   await page.evaluate(
     (state) =>
@@ -120,11 +120,11 @@ test('two completed levels and rewards carry into a third level in the same play
   expect((await saved(page)).state.bankedGold).toBe(112);
   await page.locator('#resultContinue').click();
   await page.locator('#upgradeToLevels').click();
-  await expect(page.locator('#journeyCleared')).toHaveText('2 / 19 levels cleared');
+  await expect(page.locator('#journeyCleared')).toHaveText('2 / 20 levels cleared');
   await page.locator('[data-level="volcanic"]').click();
   const next = await saved(page);
   expect(next.journey).toEqual({ activeBattle: true, completedLevels: ['level1', 'meadow'] });
-  expect(next.state).toMatchObject({ activeLevel: 'volcanic', bankedGold: 112, knownMonsters: ['scout'] });
+  expect(next.state).toMatchObject({ activeLevel: 'volcanic', bankedGold: 112, knownMonsters: ['imp'] });
   expect(next.state.towers).toHaveLength(10);
   await page.reload();
   await page.locator('#continueJourney').click();

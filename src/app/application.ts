@@ -219,6 +219,11 @@ export function startApplication(): void {
     },
     setSaveIntro: (text) => setText('#saveIntro', text),
     continueFromResults: () => {
+      if (session.slot === null && engine.state.activeLevel === 'endless') {
+        showResults = false;
+        navigation.navigate('home');
+        return;
+      }
       if (!session.save()) return;
       showResults = false;
       navigation.navigate('upgrades');

@@ -9,10 +9,4 @@ describe('monster portraits', () => {
     expect(portraits.every((portrait) => portrait.endsWith('.png'))).toBe(true);
   });
 
-  it('uses matching portraits for the legacy raider types', () => {
-    expect(monsterPortrait('scout')).toBe(monsterPortrait('imp'));
-    expect(monsterPortrait('shield')).toBe(monsterPortrait('gargoyle'));
-    expect(monsterPortrait('runner')).toBe(monsterPortrait('seaSerpent'));
-    expect(monsterPortrait('chief')).toBe(monsterPortrait('devil'));
-  });
 });

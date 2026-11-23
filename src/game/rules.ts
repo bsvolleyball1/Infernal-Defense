@@ -22,7 +22,7 @@ export const battleRules = {
   saleFraction: 0.5,
   saleGoldPerExtraLevel: 18,
   enemyGold: 12,
-  chiefBonusGold: 120,
+  bossBonusGold: 120,
   survivingEggGold: 10,
   waveCount: 5,
   waveBaseGold: 25,

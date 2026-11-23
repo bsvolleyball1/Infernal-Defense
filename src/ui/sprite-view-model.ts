@@ -2,7 +2,7 @@ import { dragonForms } from '../content/dragon-forms';
 import { towerGridPosition } from '../game/geometry';
 import { dragons, getMap } from '../content/catalog';
 import { defenseRules } from '../content/defense-rules';
-import { enemyRoster, isDefenseMonster } from '../content/enemies';
+import { enemyRoster } from '../content/enemies';
 import { defenseRange } from '../game/defense-combat';
 import { rankOf } from '../game/defense-state';
 import { canPlaceTower, entityPosition, towerPosition } from '../game/geometry';
@@ -160,7 +160,6 @@ export interface EnemySprite {
   frozen: boolean;
   opacity: number;
   appearance: string;
-  shielded: boolean;
   name: string;
   showName: boolean;
 }
@@ -179,8 +178,7 @@ export function presentEnemies(state: GameState): EnemySprite[] {
       opacity:
         (enemy.untargetable ?? 0) > 0 ? 0.3 : (enemy.invulnerable ?? 0) > 0 || (enemy.deathDelay ?? 0) > 0 ? 0.6 : 1,
       appearance: `${enemy.kind}:${mode}`,
-      shielded: enemy.kind === 'shield',
-      name: isDefenseMonster(enemy.kind) ? enemyRoster[enemy.kind].name : enemy.kind,
+      name: enemyRoster[enemy.kind].name,
       showName: mode === 'sandbox',
     };
   });

@@ -45,7 +45,7 @@ describe('player journeys, not per-level saves', () => {
     won.rewardsApplied = true;
     won.bankedGold = 62;
     won.rewardGold = 62;
-    won.knownMonsters = ['scout'];
+    won.knownMonsters = ['imp'];
     const journey = recordJourneyResult({ activeBattle: true, completedLevels: [] }, won);
     expect(saves.saveSlot(0, won, journey).ok).toBe(true);
     const next = createInitialState('meadow', won.bankedGold);
@@ -59,7 +59,7 @@ describe('player journeys, not per-level saves', () => {
         state: {
           activeLevel: 'meadow',
           bankedGold: 62,
-          knownMonsters: ['scout'],
+          knownMonsters: ['imp'],
           towers: [null, null, null, null, null],
         },
       },

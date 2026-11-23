@@ -12,7 +12,7 @@ import type { Enemy, GameEvent, GameState, Level } from '../src/game/types';
 function enemy(routeId: number, progress = 5): Enemy {
   return {
     id: routeId + 6,
-    kind: 'scout',
+    kind: 'imp',
     hp: 45,
     max: 45,
     spd: 0.72,
@@ -221,7 +221,7 @@ describe('selectable battlefield definitions', () => {
     state.eggs[1] = { id: 2, status: 'dropped', progress: 8, carrier: null, routeId: 1 };
     state.towers[6] = { type: 'ice', level: 2, cooldown: 321 };
     state.projectiles = [{ id: 8, x: 275, y: 263, targetId: 7, dragon: 'ice', damage: 8, speed: 5, level: 2 }];
-    state.spawnSchedule = [{ kind: 'shield', hp: 120, spd: 0.47, at: 1000, routeId: 1 }];
+    state.spawnSchedule = [{ kind: 'gargoyle', hp: 120, spd: 0.47, at: 1000, routeId: 1 }];
     const { repository } = storage(state);
     const read = repository.readSlot(0);
     expect(read.status).toBe('valid');
@@ -256,7 +256,7 @@ describe('selectable battlefield definitions', () => {
     ],
     [
       (s) => {
-        s.spawnSchedule = [{ kind: 'scout', hp: 45, spd: 0.72, at: 100, routeId: 8 }];
+        s.spawnSchedule = [{ kind: 'imp', hp: 45, spd: 0.72, at: 100, routeId: 8 }];
       },
     ],
     [

@@ -30,7 +30,7 @@ function battle(): GameState {
     gold: 91,
     enemiesKilled: 8,
     enemiesSummoned: 10,
-    knownMonsters: ['scout', 'shield'],
+    knownMonsters: ['imp', 'gargoyle'],
     selected: 0,
     chosen: 'poison',
     nextEntityId: 9,
@@ -39,7 +39,7 @@ function battle(): GameState {
   state.enemies = [
     {
       id: 6,
-      kind: 'shield',
+      kind: 'gargoyle',
       hp: 80.5,
       max: 130,
       spd: 0.52,
@@ -54,7 +54,7 @@ function battle(): GameState {
     },
     {
       id: 7,
-      kind: 'scout',
+      kind: 'imp',
       hp: 45,
       max: 55,
       spd: 0.86,
@@ -73,8 +73,8 @@ function battle(): GameState {
   state.eggs[1] = { id: 2, status: 'dropped', progress: 7.5, carrier: null };
   state.eggs[4] = { id: 5, status: 'escaped', progress: null, carrier: null };
   state.spawnSchedule = [
-    { kind: 'runner', hp: 55, spd: 1.22, at: 2400 },
-    { kind: 'shield', hp: 130, spd: 0.52, at: 3000 },
+    { kind: 'seaSerpent', hp: 55, spd: 1.22, at: 2400 },
+    { kind: 'gargoyle', hp: 130, spd: 0.52, at: 3000 },
   ];
   return state;
 }
@@ -90,7 +90,7 @@ function legacy() {
     enemiesKilled: 17,
     enemiesSummoned: 22,
     activeLevel: 'tutorial',
-    knownMonsters: ['scout', 'shield'],
+    knownMonsters: ['imp', 'gargoyle'],
     towers: [{ type: 'fire', level: 3, last: 0 }, null, null, null, null],
     eggs: createInitialState().eggs.map((egg, i) => (i === 4 ? { ...egg, status: 'escaped' } : egg)),
   };
@@ -337,7 +337,7 @@ describe('version 2 snapshots', () => {
     [
       'duplicate bestiary',
       (s) => {
-        s.knownMonsters = ['scout', 'scout'];
+        s.knownMonsters = ['imp', 'imp'];
       },
     ],
     [
@@ -647,7 +647,7 @@ describe('legacy checkpoint migration', () => {
       enemiesKilled: 17,
       enemiesSummoned: 22,
       activeLevel: 'tutorial',
-      knownMonsters: ['scout', 'shield'],
+      knownMonsters: ['imp', 'gargoyle'],
       enemies: [],
       projectiles: [],
       spawnSchedule: [],
@@ -785,23 +785,24 @@ describe('settings, bestiary and storage failures', () => {
   it('deduplicates valid monster kinds and keeps bestiary separate from saves', () => {
     const { repository, values } = fixture();
     expect(repository.readBestiary()).toEqual([]);
-    expect(repository.writeBestiary(['chief', 'scout', 'chief'])).toEqual({ ok: true });
-    expect(repository.readBestiary()).toEqual(['chief', 'scout']);
+    expect(repository.writeBestiary(['devil', 'imp', 'devil'])).toEqual({ ok: true });
+    expect(repository.readBestiary()).toEqual(['devil', 'imp']);
     expect(repository.saveSlot(0, createInitialState())).toEqual({ ok: true });
-    expect(repository.readBestiary()).toEqual(['chief', 'scout']);
+    expect(repository.readBestiary()).toEqual(['devil', 'imp']);
     expect(values.has('infernalDefense.settings')).toBe(false);
   });
 
-  it.each([null, {}, ['unknown'], ['toString'], ['scout', 1]])(
-    'rejects invalid bestiary %j without overwriting it',
+  it.each([null, {}, ['unknown'], ['toString'], ['imp', 1]])(
+    'removes unavailable bestiary entries and rejects invalid writes for %j',
     (value) => {
-      const { repository, values, storage } = fixture();
+      const { repository, values } = fixture();
       const raw = JSON.stringify(value);
       values.set('infernalDefense.bestiary', raw);
-      expect(repository.readBestiary()).toEqual([]);
+      expect(repository.readBestiary()).toEqual(value === null || !Array.isArray(value) ? [] : ['imp']);
       expect(repository.writeBestiary(value as string[]).ok).toBe(false);
-      expect(values.get('infernalDefense.bestiary')).toBe(raw);
-      expect(storage.setItem).not.toHaveBeenCalled();
+      expect(values.get('infernalDefense.bestiary')).toBe(
+        Array.isArray(value) ? JSON.stringify(value.filter((kind) => kind === 'imp')) : raw,
+      );
     },
   );
 
@@ -829,7 +830,7 @@ describe('settings, bestiary and storage failures', () => {
       code,
       message: `Could not save settings: ${detail}`,
     });
-    expect(repository.writeBestiary(['scout'])).toEqual({
+    expect(repository.writeBestiary(['imp'])).toEqual({
       ok: false,
       code,
       message: `Could not save bestiary: ${detail}`,

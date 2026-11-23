@@ -24,10 +24,6 @@ export type DragonForm =
   | 'orange2'
   | 'green2';
 export type MonsterKind =
-  | 'scout'
-  | 'shield'
-  | 'runner'
-  | 'chief'
   | 'imp'
   | 'seaSerpent'
   | 'demon'
@@ -65,7 +61,8 @@ export type Level =
   | 'calderaOrbit'
   | 'glassLabyrinth'
   | 'forkedCrown'
-  | 'emberGauntlet';
+  | 'emberGauntlet'
+  | 'endless';
 
 export type DefenseProfile = 'defense-1' | 'defense-2';
 

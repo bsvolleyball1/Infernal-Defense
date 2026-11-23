@@ -48,7 +48,7 @@ describe('battlefield tower bonus areas', () => {
     };
     const target: Enemy = {
       id: 12,
-      kind: 'scout',
+      kind: 'imp',
       hp: 100,
       max: 100,
       spd: 0.72,

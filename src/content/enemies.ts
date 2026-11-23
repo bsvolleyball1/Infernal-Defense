@@ -23,11 +23,12 @@ export interface EnemyDefinition {
   description: string;
   traits?: EnemyTraits;
 }
+export const enemyHealthMultiplier = 1.5;
 export const enemyRoster = {
-  imp: { name: 'Imp', hp: 10, rating: 5, difficulty: 3, color: '#b75c45', description: 'No special ability.' },
+  imp: { name: 'Imp', hp: 15, rating: 5, difficulty: 3, color: '#b75c45', description: 'No special ability.' },
   seaSerpent: {
     name: 'Sea Serpent',
-    hp: 10,
+    hp: 15,
     rating: 9,
     difficulty: 5,
     color: '#428b91',
@@ -35,7 +36,7 @@ export const enemyRoster = {
   },
   demon: {
     name: 'Demon',
-    hp: 100,
+    hp: 150,
     rating: 1,
     difficulty: 4,
     color: '#693d3b',
@@ -43,7 +44,7 @@ export const enemyRoster = {
   },
   hellhound: {
     name: 'Hellhound',
-    hp: 50,
+    hp: 75,
     rating: 5,
     difficulty: 6,
     color: '#9a4937',
@@ -52,7 +53,7 @@ export const enemyRoster = {
   },
   fury: {
     name: 'Fury',
-    hp: 50,
+    hp: 75,
     rating: 9,
     difficulty: 7,
     color: '#a54f64',
@@ -61,7 +62,7 @@ export const enemyRoster = {
   },
   devil: {
     name: 'Devil',
-    hp: 100,
+    hp: 150,
     rating: 1,
     difficulty: 6,
     color: '#533a3e',
@@ -70,7 +71,7 @@ export const enemyRoster = {
   },
   ghost: {
     name: 'Ghost',
-    hp: 10,
+    hp: 15,
     rating: 9,
     difficulty: 6,
     color: '#a9bdc1',
@@ -79,7 +80,7 @@ export const enemyRoster = {
   },
   gargoyle: {
     name: 'Gargoyle',
-    hp: 60,
+    hp: 90,
     rating: 4,
     difficulty: 7,
     color: '#77756b',
@@ -88,7 +89,7 @@ export const enemyRoster = {
   },
   witch: {
     name: 'Witch',
-    hp: 80,
+    hp: 120,
     rating: 3,
     difficulty: 8,
     color: '#6f536c',
@@ -97,7 +98,7 @@ export const enemyRoster = {
   },
   hag: {
     name: 'Hag',
-    hp: 90,
+    hp: 135,
     rating: 2,
     difficulty: 8,
     color: '#627b4f',
@@ -106,7 +107,7 @@ export const enemyRoster = {
   },
   troll: {
     name: 'Troll',
-    hp: 100,
+    hp: 150,
     rating: 3,
     difficulty: 7,
     color: '#5d7547',
@@ -115,7 +116,7 @@ export const enemyRoster = {
   },
   necromancer: {
     name: 'Necromancer',
-    hp: 100,
+    hp: 150,
     rating: 1,
     difficulty: 9,
     color: '#514950',
@@ -124,7 +125,7 @@ export const enemyRoster = {
   },
   zombieTrain: {
     name: 'Zombie Train',
-    hp: 200,
+    hp: 300,
     rating: 1,
     difficulty: 10,
     color: '#69785a',
@@ -133,16 +134,16 @@ export const enemyRoster = {
   },
   lich: {
     name: 'Lich',
-    hp: 90,
+    hp: 135,
     rating: 4,
     difficulty: 7,
     color: '#786a87',
-    description: 'First egg pickup grants 100 health and speed rating 7.',
-    traits: { onCarry: { bonusHp: 100, speedRating: 7 } },
+    description: 'First egg pickup grants 150 health and speed rating 7.',
+    traits: { onCarry: { bonusHp: 150, speedRating: 7 } },
   },
   skeleton: {
     name: 'Skeleton',
-    hp: 10,
+    hp: 15,
     rating: 5,
     difficulty: 6,
     color: '#b8aa82',
@@ -151,7 +152,7 @@ export const enemyRoster = {
   },
   phantom: {
     name: 'Phantom',
-    hp: 80,
+    hp: 120,
     rating: 2,
     difficulty: 7,
     color: '#8893a0',
@@ -160,7 +161,7 @@ export const enemyRoster = {
   },
   shade: {
     name: 'Shade',
-    hp: 50,
+    hp: 75,
     rating: 2,
     difficulty: 6,
     color: '#3e464e',
@@ -188,10 +189,6 @@ export const difficultyByMonster: Record<MonsterKind, number> = {
   skeleton: enemyRoster.skeleton.difficulty,
   phantom: enemyRoster.phantom.difficulty,
   shade: enemyRoster.shade.difficulty,
-  scout: 3,
-  shield: 5,
-  runner: 6,
-  chief: 10,
 };
 export function monsterDifficulty(kind: MonsterKind): number {
   return difficultyByMonster[kind];
@@ -200,15 +197,7 @@ export function monsterDifficultyRanking(): { kind: MonsterKind; name: string; d
   return (Object.keys(difficultyByMonster) as MonsterKind[])
     .map((kind) => ({
       kind,
-      name: isDefenseMonster(kind)
-        ? enemyRoster[kind].name
-        : kind === 'scout'
-          ? 'Pass raider'
-          : kind === 'shield'
-            ? 'Iron guard'
-            : kind === 'runner'
-              ? 'Ash runner'
-              : 'Raid chief',
+      name: enemyRoster[kind].name,
       difficulty: difficultyByMonster[kind],
     }))
     .sort((a, b) => b.difficulty - a.difficulty || a.name.localeCompare(b.name));

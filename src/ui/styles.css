@@ -1095,6 +1095,9 @@ main {
   color: #c2c6b7;
   font-size: 13px;
 }
+#resultWaveRow[hidden] {
+  display: none;
+}
 .result-row strong {
   color: var(--ink);
   font: 14px 'DM Mono';

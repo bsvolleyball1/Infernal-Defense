@@ -139,7 +139,8 @@ export function validateState(value: unknown): asserts value is GameState {
   check([1, 1.5, 2].includes(value.speed as number), 'Speed is invalid.');
   number(value.gold, 'Gold');
   number(value.bankedGold, 'Banked gold');
-  integer(value.wave, 'Wave', 0, sandbox ? Number.MAX_SAFE_INTEGER : 5);
+  const endless = value.activeLevel === 'endless';
+  integer(value.wave, 'Wave', 0, sandbox || endless ? Number.MAX_SAFE_INTEGER : 5);
   integer(value.enemiesKilled, 'Enemies killed');
   integer(value.enemiesSummoned, 'Enemies summoned');
   check(value.enemiesKilled <= value.enemiesSummoned, 'Kill count exceeds summoned count.');
@@ -256,11 +257,11 @@ export function validateState(value: unknown): asserts value is GameState {
       'A finished run cannot contain active combat.',
     );
     check(
-      value.phase === 'won' ? value.wave === 5 && remaining > 0 : remaining === 0,
+      value.phase === 'won' ? !endless && value.wave === 5 && remaining > 0 : remaining === 0,
       'Terminal phase does not match wave or eggs.',
     );
   } else {
-    check(sandbox || value.wave < 5 || value.phase === 'battle', 'A completed fifth wave must be terminal.');
+    check(sandbox || endless || value.wave < 5 || value.phase === 'battle', 'A completed fifth wave must be terminal.');
     check(remaining > 0, 'An active run must have eggs remaining.');
     check(value.rewardGold === 0, 'An active run cannot have a terminal reward.');
     if (value.phase === 'ready')

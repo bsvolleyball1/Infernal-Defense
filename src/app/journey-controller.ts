@@ -115,6 +115,18 @@ export class JourneyController {
     this.hooks.navigation.showBattleScreen();
   }
 
+  startEndlessMode(): void {
+    const { session, engine, navigation, mapLayout } = this.hooks;
+    engine.dispatch({ type: 'pause' });
+    if (!session.save()) return;
+    session.slot = null;
+    session.journey = createJourney();
+    const state = createDefenseState('endless', undefined, false, newBattleProfile, mapLayout?.());
+    if (state.defense) state.defense.countdown = 5000;
+    engine.restore(state);
+    navigation.showBattleScreen();
+  }
+
   resumeBattle(): void {
     if (this.hooks.session.slot !== null) this.hooks.navigation.showBattleScreen();
   }

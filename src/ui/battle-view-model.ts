@@ -69,6 +69,7 @@ export interface BattleViewModel {
   resultTitle: string;
   resultEnemies: string;
   resultEggs: string;
+  resultWave: string;
   resultGold: string;
   bankedGold: string;
 }
@@ -121,7 +122,12 @@ export function presentBattle(state: GameState, showResults: boolean): BattleVie
   return {
     evolutionOwner: evolutionOwner(state),
     gold: sandbox ? '∞' : state.defense ? String(Math.floor(state.gold)) : formatGold(state.gold),
-    wave: sandbox ? String(state.wave) : `${state.wave} / ${battleRules.waveCount}`,
+    wave:
+      state.activeLevel === 'endless'
+        ? `Wave ${state.wave}`
+        : sandbox
+          ? String(state.wave)
+          : `${state.wave} / ${battleRules.waveCount}`,
     lives: String(lives),
     hpText: `${lives} / ${state.eggs.length}`,
     hpWidth: `${(lives / state.eggs.length) * 100}%`,
@@ -139,19 +145,25 @@ export function presentBattle(state: GameState, showResults: boolean): BattleVie
           ? 'FALLEN'
           : 'READY',
     waveTitle: battle
-      ? 'Raiders on the pass'
+      ? state.activeLevel === 'endless'
+        ? `Endless wave ${state.wave}`
+        : 'Raiders on the pass'
       : state.phase === 'won'
         ? 'The eggs are safe'
         : state.phase === 'lost'
           ? 'The nest has fallen'
           : 'The raiders are gathering',
     waveDesc: battle
-      ? 'Dragons attack automatically when raiders enter range.'
+      ? state.activeLevel === 'endless'
+        ? 'Enemies grow tougher each wave and enter from four gates.'
+        : 'Dragons attack automatically when raiders enter range.'
       : state.phase === 'won'
         ? 'All five waves repelled. The valley is yours.'
         : state.phase === 'lost'
           ? 'Return to the menu to begin another journey.'
-          : state.activeLevel === 'tutorial'
+          : state.activeLevel === 'endless'
+            ? `Wave ${state.wave + 1} will bring more enemies with higher difficulty. Place dragons around the spiral.`
+            : state.activeLevel === 'tutorial'
             ? 'Training exercise: place dragons, then begin the wave.'
             : 'Place your dragons, then begin the wave.',
     levelHeading: sandbox
@@ -188,10 +200,16 @@ export function presentBattle(state: GameState, showResults: boolean): BattleVie
     }),
     showResults: ended && showResults,
     ended,
-    resultKicker: state.phase === 'won' ? 'All waves cleared' : 'The nest was breached',
+    resultKicker:
+      state.activeLevel === 'endless' && state.phase === 'lost'
+        ? `Endless run · wave ${state.wave}`
+        : state.phase === 'won'
+          ? 'All waves cleared'
+          : 'The nest was breached',
     resultTitle: state.phase === 'won' ? 'Valley defended' : 'The nest has fallen',
     resultEnemies: `${state.enemiesKilled} / ${state.enemiesSummoned}`,
     resultEggs: `${lives} / ${state.eggs.length}`,
+    resultWave: state.activeLevel === 'endless' ? String(state.wave) : '',
     resultGold: `${formatGold(state.rewardGold)} gold`,
     bankedGold: `${formatGold(state.bankedGold)} gold`,
   };

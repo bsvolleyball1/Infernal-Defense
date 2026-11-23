@@ -33,19 +33,18 @@ describe('enemy traits', () => {
     expect(enemyTraits('skeleton').resist).toEqual({ all: 0.5 });
     expect(enemyTraits('witch').spellImmune).toBe(true);
     expect(enemyTraits('shade').directPath).toBe(true);
-    expect(enemyTraits('scout')).toEqual({});
+    expect(enemyTraits('imp')).toEqual({});
   });
   it('provides a 1–10 difficulty rank for every monster', () => {
-    expect(Object.keys(difficultyByMonster)).toHaveLength(21);
+    expect(Object.keys(difficultyByMonster)).toHaveLength(17);
     for (const kind of Object.keys(difficultyByMonster) as (keyof typeof difficultyByMonster)[]) {
       expect(monsterDifficulty(kind)).toBeGreaterThanOrEqual(1);
       expect(monsterDifficulty(kind)).toBeLessThanOrEqual(10);
     }
     expect(playableMonsters).toHaveLength(17);
     expect(monsterDifficulty('zombieTrain')).toBe(10);
-    expect(monsterDifficulty('chief')).toBe(10);
     expect(monsterDifficultyRanking().slice(0, 2).map((entry) => entry.kind).sort()).toEqual([
-      'chief',
+      'necromancer',
       'zombieTrain',
     ]);
   });

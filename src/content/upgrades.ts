@@ -42,7 +42,7 @@ export const upgradeTrees: Record<DragonType, { name: string; nodes: UpgradeNode
       { id: 'maxLevel', name: 'Max level', effect: '+1 dragon level cap (maximum level 6)' },
       { id: 'moreEggs', name: 'More eggs', effect: '+1 starting egg (maximum 6)' },
       { id: 'iceDuration', name: 'Ice duration', effect: '+1 second Ice Freeze' },
-      { id: 'foodFromKills', name: 'Food from kills', effect: '+2 food per kill' },
+      { id: 'foodFromKills', name: 'Food from kills', effect: '+1 food per kill' },
       { id: 'attackPower', name: 'Attack power', effect: '+5% poison dragon damage' },
     ],
   },

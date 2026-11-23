@@ -3,6 +3,7 @@ import type { JourneyProgress } from '../game/journey';
 import { readMigratedSave } from './migrations/pipeline';
 import { kinds, validateSave } from './save-schema';
 import type { SaveDataV2 } from './save-schema';
+import { monsters } from '../content/monsters';
 import { boolean, integer, number, object, own, storageMessage } from './validation/primitives';
 
 export type { SaveDataV2 } from './save-schema';
@@ -67,7 +68,16 @@ export class SaveRepository {
       const value: unknown = JSON.parse(raw);
       object(value, 'Save');
       const read = readMigratedSave(value);
-      if (adopt || !this.revisions.has(index)) this.revisions.set(index, raw);
+      let revision = raw;
+      if (read.persistSanitized) {
+        revision = JSON.stringify(read.data);
+        try {
+          this.storage.setItem(slot(index), revision);
+        } catch {
+          revision = raw;
+        }
+      }
+      if (adopt || !this.revisions.has(index) || revision !== raw) this.revisions.set(index, revision);
       return { status: 'valid', data: read.data, migrated: read.migrated };
     } catch (error) {
       return { status: 'error', message: `Could not read this save: ${storageMessage(error)}` };
@@ -127,8 +137,20 @@ export class SaveRepository {
       const raw = this.storage.getItem(`${prefix}bestiary`);
       if (raw === null) return [];
       const value: unknown = JSON.parse(raw);
-      kinds(value, false);
-      return [...new Set(value)];
+      if (!Array.isArray(value)) return [];
+      const available = [
+        ...new Set(
+          value.filter((kind): kind is string => typeof kind === 'string' && Object.hasOwn(monsters, kind)),
+        ),
+      ];
+      if (available.length !== value.length) {
+        try {
+          this.storage.setItem(`${prefix}bestiary`, JSON.stringify(available));
+        } catch {
+          // The clean in-memory bestiary is safe to show if storage is unavailable.
+        }
+      }
+      return available;
     } catch {
       return [];
     }

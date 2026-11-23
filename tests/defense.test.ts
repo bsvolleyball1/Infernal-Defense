@@ -289,10 +289,10 @@ describe('dragon strategies', () => {
 });
 describe('enemy abilities and eggs', () => {
   it('uses the revised Shade health and speed rating', () => {
-    expect(enemyRoster.shade).toMatchObject({ hp: 50, rating: 2 });
+    expect(enemyRoster.shade).toMatchObject({ hp: 75, rating: 2 });
     const state = createDefenseState();
     const shade = createEnemy(state, 'shade', enemyRoster.shade.hp, movementSpeed(enemyRoster.shade.rating));
-    expect(shade).toMatchObject({ hp: 50, max: 50, spd: movementSpeed(2) });
+    expect(shade).toMatchObject({ hp: 75, max: 75, spd: movementSpeed(2) });
   });
   it.each([
     ['hellhound', 'fire', 2.5],

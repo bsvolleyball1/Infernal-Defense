@@ -154,7 +154,7 @@ test('reload restores an exact battle with enemies, effects, carriers and projec
   state.enemies = [
     {
       id: 6,
-      kind: 'shield',
+      kind: 'gargoyle',
       hp: 90,
       max: 120,
       spd: 0.47,
@@ -169,7 +169,7 @@ test('reload restores an exact battle with enemies, effects, carriers and projec
     },
     {
       id: 7,
-      kind: 'scout',
+      kind: 'imp',
       hp: 40,
       max: 45,
       spd: 0.72,

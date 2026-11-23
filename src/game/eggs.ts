@@ -1,4 +1,5 @@
 import { routeFor, sharesTrail } from './geometry';
+import { advancePathProgress, retreatPathProgress } from '../content/path';
 import { battleRules } from './rules';
 import type { Enemy, Egg, GameState } from './types';
 import { movementSpeed, enemyTraits } from '../content/enemies';
@@ -62,19 +63,26 @@ export function moveEnemy(state: GameState, enemy: Enemy, elapsedMs: number): bo
     enemy.slow = Math.max(0, enemy.slow - elapsedMs);
     return false;
   }
+  const route = routeFor(state, enemy.routeId);
+  const directPath = Boolean(state.defense && enemyTraits(enemy.kind).directPath);
   let travel = enemy.spd * elapsedMs * battleRules.movementPerMillisecond * battleRules.enemySpeedMultiplier;
-  if (state.defense && enemyTraits(enemy.kind).directPath) {
-    const route = routeFor(state, enemy.routeId),
-      first = route[0],
+  if (directPath) {
+    const first = route[0],
       last = route[route.length - 1];
     const distance = Math.hypot(last[0] - first[0], last[1] - first[1]);
     // Main expresses direct speed as a fraction of the entry-to-nest line.
     travel *= (route.length - 1) ** 2 / Math.max(1, distance / defenseRules.directDistanceUnit);
+  } else {
+    const pathLength = route.slice(0, -1).reduce((sum, [x, y], index) => {
+      const next = route[index + 1];
+      return sum + Math.hypot(next[0] - x, next[1] - y);
+    }, 0);
+    travel *= pathLength / Math.max(1, route.length - 1);
   }
-  if (enemy.returning) return moveReturningEnemy(state, enemy, travel);
+  if (enemy.returning) return moveReturningEnemy(state, enemy, travel, directPath);
   const previous = enemy.progress;
-  const routeEnd = routeFor(state, enemy.routeId).length - 1;
-  const next = Math.min(routeEnd, previous + travel);
+  const routeEnd = route.length - 1;
+  const next = directPath ? Math.min(routeEnd, previous + travel) : advancePathProgress(route, previous, travel);
   const dropped = state.eggs.find(
     (egg) =>
       egg.status === 'dropped' &&
@@ -98,8 +106,10 @@ export function moveEnemy(state: GameState, enemy: Enemy, elapsedMs: number): bo
   return false;
 }
 
-function moveReturningEnemy(state: GameState, enemy: Enemy, travel: number): boolean {
-  enemy.progress = Math.max(0, enemy.progress - travel);
+function moveReturningEnemy(state: GameState, enemy: Enemy, travel: number, directPath: boolean): boolean {
+  enemy.progress = directPath
+    ? Math.max(0, enemy.progress - travel)
+    : retreatPathProgress(routeFor(state, enemy.routeId), enemy.progress, travel);
   if (enemy.progress !== 0) return false;
   enemy.escaped = true;
   enemy.hp = 0;

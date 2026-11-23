@@ -18,11 +18,13 @@
           <span class="menu-icon">⌕</span><span><strong>Bestiary</strong></span></button>
         <button class="menu-card" data-open="towerary">
           <span class="menu-icon">🐉</span><span><strong>Dragon Roost</strong></span></button>
+        <button id="startTestMode" class="menu-card"><span class="menu-icon">⚒</span><span><strong>Test Mode</strong></span></button>
+        <button id="startEndlessMode" class="menu-card"><span class="menu-icon">∞</span><span><strong>Endless</strong><small>Hold the spiral as long as you can</small></span></button>
         <button class="menu-card" data-open="saves">
           <span class="menu-icon">▣</span><span><strong>Player saves</strong></span></button><button class="menu-card" id="continueJourney" hidden="">
           <span class="menu-icon">➤</span><span><strong>Continue journey</strong></span>
         </button>
-      <button id="startTestMode" class="menu-card"><span class="menu-icon">⚒</span><span><strong>Test Mode</strong></span></button></div>
+      </div>
     </section>
     <section class="menu-page" data-page="towerary">
       <div class="page-bar">
@@ -163,6 +165,7 @@
       <h2 class="result-title" id="resultTitle">Valley defended</h2>
       <div class="result-row"><span>Enemies killed / summoned</span><strong id="resultEnemies">0 / 0</strong></div>
       <div class="result-row"><span>Eggs remaining</span><strong id="resultEggs">0 / 5</strong></div>
+      <div class="result-row" id="resultWaveRow" hidden><span>Fell on wave</span><strong id="resultWave">0</strong></div>
       <div class="result-total"><span>Gold earned</span><strong id="resultGold">0</strong></div>
       <button class="btn" id="resultContinue">Continue to upgrades</button>
     </div>

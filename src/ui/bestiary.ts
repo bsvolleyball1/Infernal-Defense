@@ -1,5 +1,5 @@
 import { monsters } from '../content/monsters';
-import { enemyRoster, isDefenseMonster } from '../content/enemies';
+import { enemyHealthMultiplier, enemyRoster, isDefenseMonster } from '../content/enemies';
 import { waves } from '../content/legacy-waves';
 import type { MonsterKind } from '../game/types';
 import { element } from './dom';
@@ -138,7 +138,7 @@ export function renderBestiary(bestiary: string[]): void {
             ['Speed rating', String(enemyRoster[kind].rating)],
           ]
         : [
-            ['Health', `${range(legacy.map((group) => group.hp))} HP`],
+            ['Health', `${range(legacy.map((group) => group.hp * enemyHealthMultiplier))} HP`],
             ['Speed', range(legacy.map((group) => group.spd))],
           ];
       for (const [label, value] of pairs) {
