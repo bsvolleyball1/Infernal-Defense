@@ -312,7 +312,7 @@ describe('simulation clock and scheduled spawning', () => {
       const engine = new GameEngine({ ...createInitialState(), wave: wave - 1 });
       engine.dispatch({ type: 'startWave' });
       const expected = waves[wave - 1].flatMap((group) =>
-        Array.from({ length: group.n }, () => ({ kind: group.kind, hp: group.hp, spd: group.spd })),
+        Array.from({ length: group.n }, () => ({ kind: group.kind, hp: group.hp * 1.5, spd: group.spd })),
       );
       expect(engine.state.spawnSchedule.map(({ at, ...spawn }) => spawn)).toEqual(expected);
       expect(engine.state.spawnSchedule.map((spawn) => spawn.at)).toEqual(
@@ -335,7 +335,8 @@ describe('simulation clock and scheduled spawning', () => {
         const [x, y] = map.path[index];
         const [nextX, nextY] = map.path[index + 1];
         return sum + Math.hypot(nextX - x, nextY - y);
-      }, 0) / (map.path.length - 1);
+      }, 0) /
+      (map.path.length - 1);
     expect(normal.state.enemies[0].progress).toBeCloseTo(
       (0.72 * 10 * 0.0045 * 0.5 * averageSegmentLength) / firstSegmentLength,
     );
@@ -515,7 +516,7 @@ describe('combat formulas and rewards', () => {
   });
 
   it('discovers poison kills and preserves the legacy boss bonus and wave-clear gold', () => {
-    const target = enemy({ kind: 'devil', hp: 4, poison: 100, poisonD: 10 });
+    const target = enemy({ kind: 'devil', hp: 4, max: 500, poison: 100, poisonD: 10 });
     const engine = battle({ enemies: [target] });
     const events = engine.step(10);
     expect(engine.state).toMatchObject({
@@ -548,7 +549,8 @@ describe('egg theft, rescue, and run completion', () => {
         const [x, y] = map.path[index];
         const [nextX, nextY] = map.path[index + 1];
         return sum + Math.hypot(nextX - x, nextY - y);
-      }, 0) / (map.path.length - 1);
+      }, 0) /
+      (map.path.length - 1);
     const lastSegment = Math.hypot(map.path[16][0] - map.path[15][0], map.path[16][1] - map.path[15][1]);
     expect(engine.state.enemies[0].progress).toBeCloseTo(
       16 - (0.72 * 10 * 0.0045 * 0.5 * averageSegmentLength) / lastSegment,

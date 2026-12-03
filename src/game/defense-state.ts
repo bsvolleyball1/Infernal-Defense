@@ -83,10 +83,10 @@ export const levelCap = (state: GameState, tower: Tower): number =>
     ? state.defense.mode === 'sandbox'
       ? defenseProfiles[state.defense.ruleset].maximumTier
       : state.activeLevel === 'tutorial'
-      ? 1
-      : ['level1', 'meadow', 'volcanic'].includes(state.activeLevel)
-        ? 2
-        : defenseProfiles[state.defense.ruleset].maximumTier
+        ? 1
+        : ['level1', 'meadow', 'volcanic'].includes(state.activeLevel)
+          ? 2
+          : defenseProfiles[state.defense.ruleset].maximumTier
     : state.defense
       ? Math.min(defenseRules.maximumDragonLevel, defenseRules.baseDragonLevel + rankOf(state, tower.type, 'maxLevel'))
       : Infinity;

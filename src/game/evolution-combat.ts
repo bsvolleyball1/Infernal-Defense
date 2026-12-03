@@ -183,18 +183,18 @@ function fireFormProjectile(
       profile.ability === 'chainLightning'
         ? { kind: 'chain', radius: profile.radius ?? 35, decay: 0.8 }
         : profile.ability === 'acid'
-        ? {
-            kind: 'poison',
-            duration: profile.duration ?? 5000,
-            slow: defenseRules.poisonSlowMs,
-            tickDamage:
-              target.max *
-              (profile.poisonHealthFraction ?? defenseRules.poisonShotHealthFraction) *
-              damageMultiplier(state, tower.type) *
-              context.damageMultiplier,
-            ...(profile.slowMultiplier !== undefined ? { slowMultiplier: profile.slowMultiplier } : {}),
-          }
-        : { kind: 'none' },
+          ? {
+              kind: 'poison',
+              duration: profile.duration ?? 5000,
+              slow: defenseRules.poisonSlowMs,
+              tickDamage:
+                target.max *
+                (profile.poisonHealthFraction ?? defenseRules.poisonShotHealthFraction) *
+                damageMultiplier(state, tower.type) *
+                context.damageMultiplier,
+              ...(profile.slowMultiplier !== undefined ? { slowMultiplier: profile.slowMultiplier } : {}),
+            }
+          : { kind: 'none' },
   });
 }
 

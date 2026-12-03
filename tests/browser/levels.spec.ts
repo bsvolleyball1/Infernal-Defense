@@ -22,7 +22,7 @@ for (const viewport of [
       await page.goto('./');
       await page.locator('[data-open="saves"]').click();
       await page.locator('[data-new="0"]').click();
-      await expect(page.locator('[data-level]')).toHaveCount(19);
+      await expect(page.locator('[data-level]')).toHaveCount(20);
       await page.locator(`[data-level="${level.id}"]`).click();
       await expect(page.locator('#levelHeading')).toHaveText(level.name);
       await expect(page.locator('#towers .tower-marker')).toHaveCount(0);
@@ -98,7 +98,7 @@ test('elemental fork trials unlock in order and show only their dragon and spell
   await page.goto('./');
   await page.locator('[data-open="saves"]').click();
   await page.locator('[data-new="0"]').click();
-  await expect(page.locator('[data-level]')).toHaveCount(19);
+  await expect(page.locator('[data-level]')).toHaveCount(20);
   await expect(page.locator('[data-level="fireTrial"]')).toBeEnabled();
   await expect(page.locator('[data-level="iceTrial"]')).toBeDisabled();
   await expect(page.locator('[data-level="poisonTrial"]')).toBeDisabled();

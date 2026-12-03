@@ -8,5 +8,4 @@ describe('monster portraits', () => {
     expect(new Set(portraits).size).toBe(playableMonsters.length);
     expect(portraits.every((portrait) => portrait.endsWith('.png'))).toBe(true);
   });
-
 });

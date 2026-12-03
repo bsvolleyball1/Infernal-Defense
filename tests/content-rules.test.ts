@@ -43,10 +43,12 @@ describe('enemy traits', () => {
     }
     expect(playableMonsters).toHaveLength(17);
     expect(monsterDifficulty('zombieTrain')).toBe(10);
-    expect(monsterDifficultyRanking().slice(0, 2).map((entry) => entry.kind).sort()).toEqual([
-      'necromancer',
-      'zombieTrain',
-    ]);
+    expect(
+      monsterDifficultyRanking()
+        .slice(0, 2)
+        .map((entry) => entry.kind)
+        .sort(),
+    ).toEqual(['necromancer', 'zombieTrain']);
   });
 });
 

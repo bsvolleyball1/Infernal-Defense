@@ -125,8 +125,8 @@ for (const viewport of [
       await expect(page.getByRole('button', { name: 'Close creature details' })).toBeFocused();
       await page.keyboard.press('Escape');
       await page.locator('[data-creature="imp"]').click();
-      await expect(page.locator('.creature-stats')).toContainText('67.5–102');
-      await expect(page.locator('.creature-stats')).toContainText('0.72–0.95');
+      await expect(page.locator('.creature-stats')).toContainText('Health15 HP');
+      await expect(page.locator('.creature-stats')).toContainText('Speed rating5');
       await page.keyboard.press('Escape');
       await track.hover();
       await page.mouse.wheel(500, 0);

@@ -798,7 +798,9 @@ describe('settings, bestiary and storage failures', () => {
       const { repository, values } = fixture();
       const raw = JSON.stringify(value);
       values.set('infernalDefense.bestiary', raw);
-      expect(repository.readBestiary()).toEqual(value === null || !Array.isArray(value) ? [] : ['imp']);
+      expect(repository.readBestiary()).toEqual(
+        Array.isArray(value) ? value.filter((kind): kind is string => kind === 'imp') : [],
+      );
       expect(repository.writeBestiary(value as string[]).ok).toBe(false);
       expect(values.get('infernalDefense.bestiary')).toBe(
         Array.isArray(value) ? JSON.stringify(value.filter((kind) => kind === 'imp')) : raw,

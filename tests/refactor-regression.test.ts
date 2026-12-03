@@ -44,12 +44,12 @@ vi.mock('../src/content/catalog', async (importOriginal) => {
   };
 });
 
-// Rebaselined after standardizing upgraded dragon ranges to the Red dragon's starting range.
+// Rebaselined after updating the legacy roster, spawn health, and path-distance movement.
 // Each digest covers every command event, step event, and complete state snapshot.
 const originalTraces: [GameSpeed, string][] = [
-  [1, '2156fdf83a89bdc72cee5bd2c340f6c33ee9779223f9d4dbcf4b8e29e6306226'],
-  [1.5, '253c13ab95c7eb017ee377c08ef2a3b29868a48e705ec587a4b6bbd548c91697'],
-  [2, '016c2ef007ee6e503f9206545e63ee596b9895122b80177d2ea8fe0fb02d34a1'],
+  [1, 'c5cd88146118542f7d26de60d303737f6e9a705cc19118514bb041ecf82bdfb0'],
+  [1.5, '2022fb8d76d7797c0597496d0837839e5988774d2e1bf25df7b2fd397bd0a666'],
+  [2, '712c845223750c1089611bb35a96882ae78247259aa7e45c4056cc43bf9f47da'],
 ];
 
 describe('combat trace regression', () => {

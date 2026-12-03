@@ -191,7 +191,8 @@ export const dragonForms: Record<DragonForm, DragonFormDefinition> = {
     name: 'Turquoise',
     color: '#37c8c1',
     ability: 'chainLightning',
-    description: 'Lightning hits for 30, then bounces to unhit enemies within 35; damage drops 20% per bounce, stopping below 3 or when no target is close',
+    description:
+      'Lightning hits for 30, then bounces to unhit enemies within 35; damage drops 20% per bounce, stopping below 3 or when no target is close',
     damage: 30,
     interval: 1500,
     radius: 35,

@@ -10,7 +10,7 @@ import { recordJourneyResult } from '../src/game/journey';
 import type { Level, Point, DragonType } from '../src/game/types';
 
 /** A deterministic player strategy with normal starting resources and no permanent ranks. */
-it.each(Object.keys(battlefields) as Level[])(
+it.each((Object.keys(battlefields) as Level[]).filter((level) => level !== 'endless'))(
   'finishes all five %s waves under the new rules',
   (level) => {
     const engine = new GameEngine(createDefenseState(level, undefined, false, 'defense-2'));
@@ -61,7 +61,11 @@ it.each(Object.keys(battlefields) as Level[])(
       }
       engine.step(1000 / 60);
     }
-    expect(engine.state.phase).toBe('won');
+    expect(
+      engine.state.phase,
+      `${level}: ended ${engine.state.phase} in wave ${engine.state.wave} with ` +
+        `${engine.state.eggs.filter((egg) => egg.status !== 'escaped').length} eggs left`,
+    ).toBe('won');
     expect(engine.state.wave).toBe(5);
     expect(engine.state.bankedGold).toBeGreaterThan(0);
     const values = new Map<string, string>();
@@ -77,3 +81,14 @@ it.each(Object.keys(battlefields) as Level[])(
   },
   20_000,
 );
+
+it('continues beyond wave five in endless mode', () => {
+  const engine = new GameEngine(createDefenseState('endless', undefined, false, 'defense-2'));
+  engine.state.wave = 5;
+  engine.state.phase = 'battle';
+  engine.step(1000 / 60);
+  expect(engine.state.phase).toBe('ready');
+  engine.dispatch({ type: 'startWave' });
+  expect(engine.state).toMatchObject({ activeLevel: 'endless', phase: 'battle', wave: 6 });
+  expect(engine.state.spawnSchedule.length).toBeGreaterThan(0);
+});

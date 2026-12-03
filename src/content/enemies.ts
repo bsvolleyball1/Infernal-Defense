@@ -44,7 +44,7 @@ export const enemyRoster = {
   },
   hellhound: {
     name: 'Hellhound',
-    hp: 75,
+    hp: 50,
     rating: 5,
     difficulty: 6,
     color: '#9a4937',
@@ -53,7 +53,7 @@ export const enemyRoster = {
   },
   fury: {
     name: 'Fury',
-    hp: 75,
+    hp: 50,
     rating: 9,
     difficulty: 7,
     color: '#a54f64',
@@ -62,7 +62,7 @@ export const enemyRoster = {
   },
   devil: {
     name: 'Devil',
-    hp: 150,
+    hp: 100,
     rating: 1,
     difficulty: 6,
     color: '#533a3e',
@@ -71,7 +71,7 @@ export const enemyRoster = {
   },
   ghost: {
     name: 'Ghost',
-    hp: 15,
+    hp: 10,
     rating: 9,
     difficulty: 6,
     color: '#a9bdc1',
@@ -80,7 +80,7 @@ export const enemyRoster = {
   },
   gargoyle: {
     name: 'Gargoyle',
-    hp: 90,
+    hp: 60,
     rating: 4,
     difficulty: 7,
     color: '#77756b',
@@ -89,7 +89,7 @@ export const enemyRoster = {
   },
   witch: {
     name: 'Witch',
-    hp: 120,
+    hp: 80,
     rating: 3,
     difficulty: 8,
     color: '#6f536c',
@@ -98,7 +98,7 @@ export const enemyRoster = {
   },
   hag: {
     name: 'Hag',
-    hp: 135,
+    hp: 90,
     rating: 2,
     difficulty: 8,
     color: '#627b4f',
@@ -107,7 +107,7 @@ export const enemyRoster = {
   },
   troll: {
     name: 'Troll',
-    hp: 150,
+    hp: 100,
     rating: 3,
     difficulty: 7,
     color: '#5d7547',
@@ -116,7 +116,7 @@ export const enemyRoster = {
   },
   necromancer: {
     name: 'Necromancer',
-    hp: 150,
+    hp: 100,
     rating: 1,
     difficulty: 9,
     color: '#514950',
@@ -125,7 +125,7 @@ export const enemyRoster = {
   },
   zombieTrain: {
     name: 'Zombie Train',
-    hp: 300,
+    hp: 200,
     rating: 1,
     difficulty: 10,
     color: '#69785a',
@@ -143,7 +143,7 @@ export const enemyRoster = {
   },
   skeleton: {
     name: 'Skeleton',
-    hp: 15,
+    hp: 10,
     rating: 5,
     difficulty: 6,
     color: '#b8aa82',
@@ -152,7 +152,7 @@ export const enemyRoster = {
   },
   phantom: {
     name: 'Phantom',
-    hp: 120,
+    hp: 80,
     rating: 2,
     difficulty: 7,
     color: '#8893a0',

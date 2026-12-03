@@ -83,11 +83,11 @@ export function migrateV1ToV2(value: RecordValue): SaveDataV2 {
   }
   if (own(value, 'knownMonsters')) {
     array(value.knownMonsters, 'Legacy bestiary');
-    state.knownMonsters = [
-      ...new Set(
-        value.knownMonsters.filter((kind): kind is string => typeof kind === 'string' && isDefenseMonster(kind)),
-      ),
-    ];
+    check(
+      value.knownMonsters.every((kind) => typeof kind === 'string' && isDefenseMonster(kind)),
+      'Legacy bestiary contains an unknown monster.',
+    );
+    state.knownMonsters = [...new Set(value.knownMonsters as string[])];
   }
   if (own(value, 'towers')) {
     towers(value.towers, map, true);

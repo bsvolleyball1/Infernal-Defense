@@ -389,7 +389,7 @@ describe('enemy abilities and eggs', () => {
       e = s.enemies[0];
     e.progress = 15.99;
     moveEnemy(s, e, 100);
-    expect(e.max).toBe(200);
+    expect(e.max).toBe(250);
     expect(e.empowered).toBe(true);
     const egg = s.eggs[0];
     dropEgg(s, e);

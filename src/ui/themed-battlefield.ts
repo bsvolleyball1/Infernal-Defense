@@ -54,7 +54,10 @@ export function themedBattlefield(map: Battlefield, scenery = '', grid = false):
     else if (startY > map.height) y = map.height - 18;
     const angle = (Math.atan2(nextY - startY, nextX - startX) * 180) / Math.PI;
     const key = `${x.toFixed(1)}:${y.toFixed(1)}`;
-    entries.set(key, `<g transform="translate(${x} ${y}) rotate(${angle})" fill="#f2e5bc"><path d="M0-10L13 0 0 10V4H-9V-4H0Z"/></g>`);
+    entries.set(
+      key,
+      `<g transform="translate(${x} ${y}) rotate(${angle})" fill="#f2e5bc"><path d="M0-10L13 0 0 10V4H-9V-4H0Z"/></g>`,
+    );
   }
   const entryArrows = [...entries.values()].join('');
   const paths = (stroke: string, width: number, ids = false) =>

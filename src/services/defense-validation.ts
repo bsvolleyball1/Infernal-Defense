@@ -73,7 +73,10 @@ export function validateDefense(value: unknown): asserts value is DefenseState {
     record(visual);
     point(visual, width, height);
     if (visual.points !== undefined) {
-      check(Array.isArray(visual.points) && visual.points.length >= 2 && visual.points.length <= 100, 'Invalid visual path.');
+      check(
+        Array.isArray(visual.points) && visual.points.length >= 2 && visual.points.length <= 100,
+        'Invalid visual path.',
+      );
       for (const pathPoint of visual.points as unknown[]) {
         record(pathPoint);
         point(pathPoint, width, height);

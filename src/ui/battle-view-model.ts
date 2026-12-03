@@ -164,8 +164,8 @@ export function presentBattle(state: GameState, showResults: boolean): BattleVie
           : state.activeLevel === 'endless'
             ? `Wave ${state.wave + 1} will bring more enemies with higher difficulty. Place dragons around the spiral.`
             : state.activeLevel === 'tutorial'
-            ? 'Training exercise: place dragons, then begin the wave.'
-            : 'Place your dragons, then begin the wave.',
+              ? 'Training exercise: place dragons, then begin the wave.'
+              : 'Place your dragons, then begin the wave.',
     levelHeading: sandbox
       ? 'Test Mode'
       : `${state.activeLevel === 'tutorial' ? 'Tutorial · ' : ''}${getMap(state.activeLevel, state.defense?.ruleset, state.defense?.mobileLayout).name}`,

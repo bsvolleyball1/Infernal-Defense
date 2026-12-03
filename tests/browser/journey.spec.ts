@@ -43,7 +43,7 @@ test('startup is save-first and creates player progress before level selection',
 
 test('lists the three base levels after all fork levels', async ({ page }) => {
   await newPlayer(page);
-  await expect(page.locator('[data-level]')).toHaveCount(19);
+  await expect(page.locator('[data-level]')).toHaveCount(20);
   expect(
     await page
       .locator('[data-level]')
@@ -68,6 +68,7 @@ test('lists the three base levels after all fork levels', async ({ page }) => {
     'glassLabyrinth',
     'forkedCrown',
     'emberGauntlet',
+    'endless',
   ]);
 });
 

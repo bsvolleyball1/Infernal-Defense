@@ -68,16 +68,7 @@ export class SaveRepository {
       const value: unknown = JSON.parse(raw);
       object(value, 'Save');
       const read = readMigratedSave(value);
-      let revision = raw;
-      if (read.persistSanitized) {
-        revision = JSON.stringify(read.data);
-        try {
-          this.storage.setItem(slot(index), revision);
-        } catch {
-          revision = raw;
-        }
-      }
-      if (adopt || !this.revisions.has(index) || revision !== raw) this.revisions.set(index, revision);
+      if (adopt || !this.revisions.has(index)) this.revisions.set(index, raw);
       return { status: 'valid', data: read.data, migrated: read.migrated };
     } catch (error) {
       return { status: 'error', message: `Could not read this save: ${storageMessage(error)}` };
@@ -139,9 +130,7 @@ export class SaveRepository {
       const value: unknown = JSON.parse(raw);
       if (!Array.isArray(value)) return [];
       const available = [
-        ...new Set(
-          value.filter((kind): kind is string => typeof kind === 'string' && Object.hasOwn(monsters, kind)),
-        ),
+        ...new Set(value.filter((kind): kind is string => typeof kind === 'string' && Object.hasOwn(monsters, kind))),
       ];
       if (available.length !== value.length) {
         try {
