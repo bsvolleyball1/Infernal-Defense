@@ -4,9 +4,19 @@ import { createDefenseState } from '../src/game/defense-state';
 import { GameEngine } from '../src/game/engine';
 import { isValidTowerGridPosition } from '../src/game/geometry';
 import { validateState } from '../src/services/save-schema';
+import { deviceMapLayout } from '../src/ui/mobile-map-layout';
 import type { MobileMapLayout, Level } from '../src/game/types';
 
 describe('authored mobile battlefields', () => {
+  it('uses the same coordinate frame for newly started battles on every device', () => {
+    expect(deviceMapLayout()).toEqual({
+      version: 1,
+      width: 888,
+      height: 500,
+      insets: { top: 100, right: 50, bottom: 100, left: 50 },
+    });
+  });
+
   for (const aspect of [568 / 320, 844 / 390, 1024 / 768]) {
     const height = Math.max(500, 800 / aspect);
     const layout: MobileMapLayout = {

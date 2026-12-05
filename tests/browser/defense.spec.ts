@@ -50,6 +50,25 @@ test('Endless shows a smaller wave button at each of its four spawn gates', asyn
   await expect(page.locator('#map .summon-control[visibility="visible"]')).toHaveCount(0);
 });
 
+test('Endless keeps the same map geometry across screen shapes', async ({ page }) => {
+  const geometries: { routes: (string | null)[]; bonuses: (string | null)[] }[] = [];
+  for (const viewport of [{ width: 568, height: 320 }, { width: 1024, height: 768 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto('./');
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await page.locator('#startEndlessMode').click();
+    geometries.push(
+      await page.locator('#map').evaluate((map) => ({
+        routes: Array.from(map.querySelectorAll('.battle-route'), (route) => route.getAttribute('d')),
+        bonuses: Array.from(map.querySelectorAll('.bonus-area'), (area) => area.getAttribute('transform')),
+      })),
+    );
+  }
+  expect(geometries[0].routes.length).toBeGreaterThan(1);
+  expect(geometries[0]).toEqual(geometries[1]);
+});
+
 test('Three Gates shows summon buttons at its west, north, and south entrances', async ({ page }) => {
   await page.setViewportSize({ width: 568, height: 320 });
   await page.goto('./');
