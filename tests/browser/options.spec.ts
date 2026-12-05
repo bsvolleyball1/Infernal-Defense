@@ -1,5 +1,21 @@
 import { expect, test } from '@playwright/test';
 
+test('shows a non-interactive version label beside the options gear on the title screen', async ({ page }) => {
+  await page.goto('./');
+  const version = page.getByText('v1.5', { exact: true });
+  const gear = page.getByRole('button', { name: 'Options', exact: true });
+  await expect(version).toBeVisible();
+  await expect(gear).toBeVisible();
+  expect(await version.evaluate((element) => ({ tag: element.tagName, tabIndex: element.tabIndex }))).toEqual({
+    tag: 'SPAN',
+    tabIndex: -1,
+  });
+  const versionBox = (await version.boundingBox())!;
+  const gearBox = (await gear.boundingBox())!;
+  expect(versionBox.x + versionBox.width).toBeLessThan(gearBox.x);
+  expect(Math.abs(versionBox.y + versionBox.height / 2 - (gearBox.y + gearBox.height / 2))).toBeLessThan(4);
+});
+
 test('corner gear opens a compact, keyboard-accessible options popup and retains settings', async ({ page }) => {
   await page.goto('./');
   const gear = page.getByRole('button', { name: 'Options', exact: true });

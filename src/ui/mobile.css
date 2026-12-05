@@ -58,6 +58,17 @@
   font-size: 30px;
   cursor: pointer;
 }
+.app-version {
+  position: absolute;
+  right: calc(var(--safe-right) + 56px);
+  bottom: calc(var(--safe-bottom) + 17px);
+  z-index: 4;
+  color: var(--muted);
+  font: 11px 'DM Mono';
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
 .options-gear[hidden] {
   display: none;
 }
