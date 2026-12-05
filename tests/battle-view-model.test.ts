@@ -11,7 +11,7 @@ import { createDefenseState } from '../src/game/defense-state';
 import { createEvolutionTower } from '../src/game/evolution';
 import { battleRules } from '../src/game/rules';
 import { createInitialState } from '../src/game/state';
-import { getMap } from '../src/content/maps';
+import { battlefields, getMap, routesFor } from '../src/content/maps';
 
 describe('battle view model', () => {
   it('describes a ready gorge battle from the rules', () => {
@@ -139,6 +139,27 @@ describe('single-owner HUD overrides', () => {
 
     const sandbox = createDefenseState('level1', undefined, true);
     expect(presentSummon(sandbox).visible).toBe(false);
+  });
+
+  it('places a summon control at every spawn entrance, including all four Endless gates', () => {
+    for (const level of Object.keys(battlefields) as Array<keyof typeof battlefields>) {
+      const state = createDefenseState(level, undefined, false, 'defense-2');
+      state.defense.countdown = 5000;
+      const summon = presentSummon(state);
+      const routeCount = routesFor(getMap(level, state.defense.ruleset, state.defense.mobileLayout)).length;
+      const positions = summon.positions.map(({ x, y }) => `${x}:${y}`);
+      expect(summon.positions.length).toBeGreaterThan(0);
+      expect(summon.positions.length).toBeLessThanOrEqual(routeCount);
+      expect(new Set(positions).size).toBe(positions.length);
+    }
+
+    const endless = createDefenseState('endless', undefined, false, 'defense-2');
+    endless.defense.countdown = 5000;
+    expect(presentSummon(endless).positions).toHaveLength(4);
+
+    const threeGates = createDefenseState('threeGates', undefined, false, 'defense-2');
+    threeGates.defense.countdown = 5000;
+    expect(presentSummon(threeGates).positions).toHaveLength(3);
   });
 
   it('hides the placement ghost when no dragon is chosen', () => {

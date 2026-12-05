@@ -20,6 +20,69 @@ async function putSave(page: Page, state: GameState, active = true): Promise<voi
   await page.reload();
   await page.locator('#continueJourney').click();
 }
+
+test('Endless shows a smaller wave button at each of its four spawn gates', async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await page.goto('./');
+  await page.locator('#startEndlessMode').click();
+
+  const controls = page.locator('#map .summon-control[visibility="visible"]');
+  await expect(controls).toHaveCount(4);
+  const map = (await page.locator('#map').boundingBox())!;
+  const hitTargets = await page.locator('#map .summon-hit').evaluateAll((targets) =>
+    targets.map((target) => {
+      const { x, y, width, height } = target.getBoundingClientRect();
+      return { x, y, width, height };
+    }),
+  );
+  expect(hitTargets).toHaveLength(4);
+  for (const target of hitTargets) {
+    expect(target.x).toBeGreaterThanOrEqual(map.x);
+    expect(target.y).toBeGreaterThanOrEqual(map.y);
+    expect(target.x + target.width).toBeLessThanOrEqual(map.x + map.width);
+    expect(target.y + target.height).toBeLessThanOrEqual(map.y + map.height);
+    expect(target.width).toBeGreaterThanOrEqual(44);
+    expect(target.height).toBeGreaterThanOrEqual(44);
+  }
+
+  await controls.nth(2).click();
+  await expect(page.locator('#waveNum')).toHaveText('Wave 1');
+  await expect(page.locator('#map .summon-control[visibility="visible"]')).toHaveCount(0);
+});
+
+test('Three Gates shows summon buttons at its west, north, and south entrances', async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await page.goto('./');
+  await page.locator('[data-open="saves"]').click();
+  await page.locator('[data-new="0"]').click();
+  await page.locator('[data-level="threeGates"]').click();
+
+  const controls = page.locator('#map .summon-control[visibility="visible"]');
+  await expect(controls).toHaveCount(3);
+  const map = (await page.locator('#map').boundingBox())!;
+  const centers = await controls.evaluateAll((buttons) =>
+    buttons.map((button) => {
+      const bounds = button.getBoundingClientRect();
+      return { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
+    }),
+  );
+  expect(
+    centers.some(
+      ({ x, y }) => x < map.x + map.width * 0.3 && Math.abs(y - (map.y + map.height / 2)) < map.height * 0.2,
+    ),
+  ).toBe(true);
+  expect(
+    centers.some(
+      ({ x, y }) => Math.abs(x - (map.x + map.width / 2)) < map.width * 0.2 && y < map.y + map.height * 0.35,
+    ),
+  ).toBe(true);
+  expect(
+    centers.some(
+      ({ x, y }) => Math.abs(x - (map.x + map.width / 2)) < map.width * 0.2 && y > map.y + map.height * 0.65,
+    ),
+  ).toBe(true);
+});
+
 test('permanent trees purchase applicable nodes and preserve old ranks, persist across levels, and stay player-local', async ({
   page,
 }) => {

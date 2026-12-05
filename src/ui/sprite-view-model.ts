@@ -1,6 +1,6 @@
 import { dragonForms } from '../content/dragon-forms';
 import { towerGridPosition } from '../game/geometry';
-import { dragons, getMap } from '../content/catalog';
+import { dragons, getMap, routesFor } from '../content/catalog';
 import { defenseRules } from '../content/defense-rules';
 import { enemyRoster } from '../content/enemies';
 import { defenseRange } from '../game/defense-combat';
@@ -9,6 +9,7 @@ import { canPlaceTower, entityPosition, towerPosition } from '../game/geometry';
 import { towerRange } from '../game/rules';
 import { towerBonus } from '../game/tower-bonuses';
 import type { DragonType, GameState, MonsterKind, Point, Tower } from '../game/types';
+import type { Point as MapPoint } from '../content/maps';
 
 function chargeCapacity(state: GameState, tower: Tower): number | null {
   const form = tower.evolution?.form;
@@ -124,14 +125,55 @@ export function presentPlacement(state: GameState, point: Point | null): Placeme
 export interface SummonControlView {
   visible: boolean;
   interactive: boolean;
-  x: number;
-  y: number;
+  positions: Point[];
   /** Fraction of the early-summon window still open, from 0 to 1. */
   remaining: number;
   label: string;
 }
 
-/** Journey summon button at the road entrance. Hidden outside a ready journey. */
+function summonPositions(state: GameState): Point[] {
+  const map = getMap(state.activeLevel, state.defense?.ruleset, state.defense?.mobileLayout);
+  const bounds = map.placementBounds ?? { left: 0, right: map.width, top: 0, bottom: map.height };
+  const isInside = ([x, y]: MapPoint) => x >= bounds.left && x <= bounds.right && y >= bounds.top && y <= bounds.bottom;
+  const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+  const insetX = Math.min(36, (bounds.right - bounds.left) / 2);
+  const insetY = Math.min(36, (bounds.bottom - bounds.top) / 2);
+
+  const seen = new Set<string>();
+  return routesFor(map)
+    .map((route) => {
+      const entryIndex = route.findIndex(isInside);
+      const index = entryIndex < 0 ? 0 : entryIndex;
+      const entry = route[index];
+      const previous = index > 0 ? route[index - 1] : undefined;
+      const next = route.slice(index + 1).find(([x, y]) => Math.hypot(x - entry[0], y - entry[1]) > 0);
+      const startsOutside = previous !== undefined && !isInside(previous);
+      const from = startsOutside ? previous : entry;
+      const to = startsOutside ? entry : next;
+      const dx = (to?.[0] ?? entry[0]) - from[0];
+      const dy = (to?.[1] ?? entry[1]) - from[1];
+      const length = Math.hypot(dx, dy);
+      const distance = Math.min(32, length);
+      const x = entry[0] + (length ? (dx / length) * distance : 0);
+      const y = entry[1] + (length ? (dy / length) * distance : 0);
+
+      return {
+        key: `${entry[0]}:${entry[1]}`,
+        position: {
+          x: clamp(x, bounds.left + insetX, bounds.right - insetX),
+          y: clamp(y, bounds.top + insetY, bounds.bottom - insetY),
+        },
+      };
+    })
+    .filter(({ key }) => {
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .map(({ position }) => position);
+}
+
+/** Journey summon controls at every route entrance. Hidden outside a ready journey. */
 export function presentSummon(state: GameState): SummonControlView {
   const defense = state.defense;
   const visible = defense?.mode === 'journey' && state.phase === 'ready';
@@ -141,8 +183,7 @@ export function presentSummon(state: GameState): SummonControlView {
   return {
     visible,
     interactive: visible && !state.paused,
-    x: 29,
-    y: getMap(state.activeLevel, state.defense?.ruleset, state.defense?.mobileLayout).path[0][1],
+    positions: summonPositions(state),
     remaining,
     label:
       countdown === null
