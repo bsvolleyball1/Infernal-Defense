@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('shows a non-interactive version label beside the options gear on the title screen', async ({ page }) => {
   await page.goto('./');
-  const version = page.getByText('v1.5', { exact: true });
+  const version = page.getByText('v1.6', { exact: true });
   const gear = page.getByRole('button', { name: 'Options', exact: true });
   await expect(version).toBeVisible();
   await expect(gear).toBeVisible();
