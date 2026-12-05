@@ -7,7 +7,7 @@ import {
   dragonTypeForColor,
 } from '../src/content/dragon-forms';
 import { battlefields, getMap, challengeAllowsDragon } from '../src/content/maps';
-import { towerGridCellAt } from '../src/content/tower-grid';
+import { isTowerGridCellBlocked, towerGridCellAt, towerGridCellSize } from '../src/content/tower-grid';
 import { nodeIndex } from '../src/content/upgrades';
 import { createDefenseState, levelCap, nextBattle, rankTotal } from '../src/game/defense-state';
 import { GameEngine, createInitialState } from '../src/game/engine';
@@ -194,6 +194,54 @@ describe('evolution catalog and transactions', () => {
 });
 
 describe('grid placement and historical geometry', () => {
+  it('keeps buildable space near every Endless gate and uses only damage, range, and mana bonuses', () => {
+    const layout = {
+      version: 1 as const,
+      width: 800,
+      height: 600,
+      insets: { left: 50, right: 50, top: 50, bottom: 50 },
+    };
+    for (const level of Object.keys(battlefields) as Level[]) {
+      expect(
+        getMap(level, 'defense-2', layout).bonusAreas.map(({ kind }) => kind),
+        `Mobile ${level} bonus kinds`,
+      ).toEqual(getMap(level, 'defense-2').bonusAreas.map(({ kind }) => kind));
+    }
+
+    const maps = [getMap('endless', 'defense-2'), getMap('endless', 'defense-2', layout)];
+    for (const map of maps)
+      expect(map.bonusAreas.map(({ kind }) => kind).sort()).toEqual(['damage', 'damage', 'mana', 'range', 'range']);
+
+    const map = maps[1];
+    if (!map) throw new Error('Expected the mobile Endless map.');
+    const bounds = map.placementBounds;
+    if (!bounds) throw new Error('Expected mobile Endless placement bounds.');
+    const cells = [];
+    for (let y = towerGridCellSize / 2; y < map.height; y += towerGridCellSize)
+      for (let x = towerGridCellSize / 2; x < map.width; x += towerGridCellSize) {
+        const cell = towerGridCellAt(map, { x, y });
+        if (
+          cell &&
+          cell.width === towerGridCellSize &&
+          cell.height === towerGridCellSize &&
+          !isTowerGridCellBlocked(map, cell)
+        )
+          cells.push({ x, y });
+      }
+
+    expect(cells.length).toBeGreaterThan(50);
+    for (const [routeIndex, route] of [map.path, ...map.forks].entries()) {
+      const entry = route.find(
+        ([x, y]) => x >= bounds.left && x <= bounds.right && y >= bounds.top && y <= bounds.bottom,
+      );
+      if (!entry) throw new Error(`Route ${routeIndex} has no entrance inside the placement bounds.`);
+      expect(
+        cells.some(({ x, y }) => Math.hypot(x - entry[0], y - entry[1]) <= 100),
+        `Route ${routeIndex} at ${entry}; ${cells.length} available cells`,
+      ).toBe(true);
+    }
+  });
+
   it.each(Object.keys(battlefields) as Level[])('saves every allowed cell and all bonuses on %s', (level) => {
     const engine = new GameEngine(fresh(level, true)),
       map = getMap(level, 'defense-2');

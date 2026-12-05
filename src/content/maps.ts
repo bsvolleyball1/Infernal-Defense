@@ -597,24 +597,18 @@ const endlessCore: Point[] = [
   [25, 200],
   [125, 125],
   [575, 125],
-  [625, 175],
-  [625, 250],
   [575, 300],
   [125, 300],
   [100, 275],
   [100, 200],
-  [150, 150],
-  [550, 150],
-  [575, 175],
-  [525, 225],
   [175, 225],
-  [150, 200],
+  [525, 225],
   [350, 215],
 ];
 const endlessBastion: Battlefield = {
   ...experimentalVolcanic(
     'Endless Bastion',
-    'Four gates feed a tightening spiral. Each wave grows larger and tougher until the nest falls.',
+    'Four gates feed a broad spiral with room to build along the routes. Each wave grows larger and tougher until the nest falls.',
     '#382f42',
     endlessCore,
     [
@@ -643,8 +637,8 @@ const endlessBastion: Battlefield = {
     { kind: 'damage', x: 150, y: 75, radius: 24 },
     { kind: 'range', x: 250, y: 75, radius: 24 },
     { kind: 'mana', x: 35, y: 35, radius: 24 },
-    { kind: 'food', x: 550, y: 75, radius: 24 },
-    { kind: 'gold', x: 550, y: 350, radius: 24 },
+    { kind: 'damage', x: 550, y: 75, radius: 24 },
+    { kind: 'range', x: 550, y: 350, radius: 24 },
   ],
 };
 
@@ -783,8 +777,8 @@ const gridBattlefields = Object.fromEntries(
               { kind: 'damage', x: 25, y: 25, radius: 24 },
               { kind: 'range', x: 75, y: 25, radius: 24 },
               { kind: 'mana', x: 125, y: 25, radius: 24 },
-              { kind: 'food', x: 175, y: 25, radius: 24 },
-              { kind: 'gold', x: 225, y: 25, radius: 24 },
+              { kind: 'damage', x: 175, y: 25, radius: 24 },
+              { kind: 'range', x: 225, y: 25, radius: 24 },
             ]
           : map.mobileRouteScale
             ? experimentalGridBonusAreas

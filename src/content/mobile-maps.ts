@@ -3,6 +3,26 @@ import type { Battlefield, Point } from './maps';
 import { isTowerGridCellBlocked, towerGridCellAt } from './tower-grid';
 
 const cache = new Map<string, Battlefield>();
+const mobileBonusTargets = [
+  [0.35, 0.48],
+  [0.72, 0.6],
+  [0.08, 0.08],
+  [0.87, 0.87],
+  [0.1, 0.92],
+] as const;
+
+function mobileBonusAreas(
+  base: Battlefield,
+  nearest: (x: number, y: number) => { x: number; y: number },
+): Battlefield['bonusAreas'] {
+  if (base.bonusAreas.length !== mobileBonusTargets.length)
+    throw new Error(`Expected ${mobileBonusTargets.length} mobile bonus targets for ${base.name}.`);
+  return mobileBonusTargets.map((target, index) => {
+    const bonus = base.bonusAreas[index];
+    if (!bonus) throw new Error(`Missing mobile bonus ${index + 1} for ${base.name}.`);
+    return { kind: bonus.kind, ...nearest(target[0], target[1]), radius: 24 };
+  });
+}
 
 /** Three intentionally wide route designs, composed into the saved device frame. */
 export function mobileBattlefield(base: Battlefield, layout: MobileMapLayout): Battlefield {
@@ -134,13 +154,7 @@ export function mobileBattlefield(base: Battlefield, layout: MobileMapLayout): B
     used.add(selected.index);
     return selected.point;
   };
-  map.bonusAreas = [
-    { kind: 'damage', ...nearest(0.35, 0.48), radius: 24 },
-    { kind: 'range', ...nearest(0.72, 0.6), radius: 24 },
-    { kind: 'mana', ...nearest(0.08, 0.08), radius: 24 },
-    { kind: 'food', ...nearest(0.87, 0.87), radius: 24 },
-    { kind: 'gold', ...nearest(0.1, 0.92), radius: 24 },
-  ];
+  map.bonusAreas = mobileBonusAreas(base, nearest);
   map.perches = cells.slice(0, base.perches.length);
   if (cache.size >= 64) cache.delete(cache.keys().next().value!);
   cache.set(key, map);
