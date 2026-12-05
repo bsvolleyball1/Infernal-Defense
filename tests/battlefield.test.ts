@@ -41,9 +41,10 @@ function storage() {
 describe('free-placement gorge battlefield', () => {
   it('shows five valid bonus areas on every battlefield and reserves each for one dragon', () => {
     const kinds = ['damage', 'range', 'mana', 'food', 'gold'].sort();
+    const endlessKinds = ['damage', 'damage', 'mana', 'range', 'range'].sort();
     for (const level of Object.keys(battlefields) as Level[]) {
       const geometry = getMap(level);
-      expect(geometry.bonusAreas.map((area) => area.kind).sort()).toEqual(kinds);
+      expect(geometry.bonusAreas.map((area) => area.kind).sort()).toEqual(level === 'endless' ? endlessKinds : kinds);
       for (const area of geometry.bonusAreas) {
         expect(isClearTowerPosition({ x: area.x, y: area.y }, geometry), `${level}: ${area.kind} zone`).toBe(true);
       }
