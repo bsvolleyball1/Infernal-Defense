@@ -26,12 +26,13 @@ for (const viewport of [
       for (const selector of ['#map', '#battleScenery', '.battlefield']) {
         expect(await page.locator(selector).boundingBox()).toEqual({ x: 0, y: 0, ...viewport });
       }
-      // The actual terrain, not just a scenery extension, matches the device frame.
+      // The fixed terrain keeps its proportions and is centered in the device-shaped viewport.
       const terrain = (await page.locator('#map > rect').first().boundingBox())!;
-      expect(terrain.x).toBeCloseTo(0);
-      expect(terrain.y).toBeCloseTo(0);
-      expect(terrain.width).toBeCloseTo(viewport.width);
-      expect(terrain.height).toBeCloseTo(viewport.height);
+      expect(terrain.width / terrain.height).toBeCloseTo(888 / 500);
+      expect(terrain.x + terrain.width / 2).toBeCloseTo(viewport.width / 2);
+      expect(terrain.y + terrain.height / 2).toBeCloseTo(viewport.height / 2);
+      expect(terrain.width).toBeLessThanOrEqual(viewport.width + 0.01);
+      expect(terrain.height).toBeLessThanOrEqual(viewport.height + 0.01);
       const scale = await page.locator('#map').evaluate((map: SVGSVGElement) => {
         const matrix = map.getScreenCTM()!;
         return { x: matrix.a, y: matrix.d };

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { openPause } from './pause';
 
-test('three authored mobile maps fill the phone and retain their saved frame after reload', async ({ browser }) => {
+test('three authored mobile maps use the shared frame and retain it after reload', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true });
   try {
     const page = await context.newPage();
@@ -23,7 +23,12 @@ test('three authored mobile maps fill the phone and retain their saved frame aft
         (slot) => JSON.parse(localStorage.getItem(`infernalDefense.save.${slot}`)!).state.defense.mobileLayout,
         slot,
       );
-      expect(before.width / before.height).toBeCloseTo(844 / 390);
+      expect(before).toEqual({
+        version: 1,
+        width: 888,
+        height: 500,
+        insets: { top: 100, right: 50, bottom: 100, left: 50 },
+      });
       await page.locator('#resumeBattle').tap();
       await page.screenshot({
         path: test.info().outputPath(`${level}-mobile.png`),

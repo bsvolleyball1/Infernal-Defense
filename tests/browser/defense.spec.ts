@@ -52,7 +52,10 @@ test('Endless shows a smaller wave button at each of its four spawn gates', asyn
 
 test('Endless keeps the same map geometry across screen shapes', async ({ page }) => {
   const geometries: { routes: (string | null)[]; bonuses: (string | null)[] }[] = [];
-  for (const viewport of [{ width: 568, height: 320 }, { width: 1024, height: 768 }]) {
+  for (const viewport of [
+    { width: 568, height: 320 },
+    { width: 1024, height: 768 },
+  ]) {
     await page.setViewportSize(viewport);
     await page.goto('./');
     await page.evaluate(() => localStorage.clear());
